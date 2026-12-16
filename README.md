@@ -25,6 +25,7 @@ Its primary goal is to help researchers, lawyers, and legislative analysts ident
 - [Configuration](#configuration)
 - [Development Workflow](#development-workflow)
 - [Testing](#testing)
+- [Deployment](#deployment)
 - [Legal Data Sources](#legal-data-sources)
 - [Spec-Driven Development](#spec-driven-development)
 - [Roadmap](#roadmap)
@@ -159,67 +160,17 @@ AI agents provide assessments and explanations, but the final mathematical calcu
 
 ## How It Works
 
-The general processing pipeline:
+The processing pipeline:
 
 ```text
-Official Legal Sources
-        |
-        v
-Legal Source Connector
-        |
-        v
-Ingestion Pipeline
-        |
-        v
-Document Parser
-        |
-        v
-Legal Knowledge Store
-        |
-        +----------------------+
-        |                      |
-        v                      v
-  Reference Graph         Vector Index
-        |                      |
-        +----------+-----------+
-                   |
-                   v
-             Analysis Engine
-                   |
-       +-----------+-----------+
-       |           |           |
-       v           v           v
-  Definitions   Conflicts    References
-       |           |           |
-       +-----------+-----------+
-                   |
-                   v
-              Gap Analysis
-                   |
-                   v
-            Sanction Analysis
-                   |
-                   v
-            Temporal Analysis
-                   |
-                   v
-             Legal Reviewer
-                   |
-                   v
-            Evidence Validation
-                   |
-                   v
-              Priority Engine
-                   |
-                   v
-               Issue Store
-                   |
-                   v
-              REST API
-                   |
-                   v
-               Dashboard
+ELI API (Sejm) -> Ingestion -> Parser -> Legal Knowledge Store
+    -> Reference graph + Definitions + Vector index
+    -> Analysis workflow (candidate selection -> LLM assessment
+       -> quote validation -> Legal Reviewer -> scoring)
+    -> Issue store -> REST API -> Dashboard (TOP 10)
 ```
+
+The detailed workflow is defined in [docs/AGENT_DESIGN.md](docs/AGENT_DESIGN.md#workflow-langgraph), and the component overview in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Every finding must be traceable to its original legal sources and the exact versions used during analysis.
 
@@ -227,22 +178,11 @@ Every finding must be traceable to its original legal sources and the exact vers
 
 ## Architecture
 
-PLAAI uses a modular architecture with separate responsibilities for:
+PLAAI uses a modular architecture with separate responsibilities for legal data ingestion, document parsing, legal knowledge storage, reference resolution, AI-powered analysis, evidence verification, priority calculation, issue management, a REST API and a web frontend.
 
-- Legal data ingestion.
-- Document parsing.
-- Legal knowledge storage.
-- Reference resolution.
-- AI-powered analysis.
-- Evidence verification.
-- Priority calculation.
-- Issue management.
-- REST API.
-- Web frontend.
+Long-running work (corpus sync, analyses, embeddings) runs in a background `worker` container using a PostgreSQL-backed job queue. AI workflows are orchestrated with LangGraph.
 
-The backend is organized around domain modules rather than a single monolithic application component.
-
-AI workflows are orchestrated using LangGraph.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
@@ -250,23 +190,14 @@ AI workflows are orchestrated using LangGraph.
 
 | Component | Technology |
 |---|---|
-| Backend | Python 3.12+ |
-| API | FastAPI |
-| Data validation | Pydantic |
-| ORM | SQLAlchemy 2 |
-| Database migrations | Alembic |
-| Database | PostgreSQL |
-| Vector search | pgvector |
+| Backend | Python 3.12+, FastAPI, Pydantic, SQLAlchemy 2, Alembic |
+| Database | PostgreSQL with pgvector |
+| Background jobs | PostgreSQL job queue + `worker` container |
 | AI orchestration | LangGraph |
-| AI models | OpenAI API |
-| Frontend | Next.js |
-| Frontend language | TypeScript |
-| UI styling | Tailwind CSS |
-| Backend tests | pytest |
-| Frontend tests | Vitest |
-| E2E tests | Playwright |
-| Containerization | Docker |
-| Local orchestration | Docker Compose |
+| AI models | OpenAI API (Python SDK) |
+| Frontend | Next.js, TypeScript, Tailwind CSS |
+| Tests | pytest, Vitest, Playwright |
+| Deployment | Docker Compose, Caddy (TLS) on a private VPS |
 
 Dependency versions should be pinned and updated deliberately.
 
@@ -274,89 +205,7 @@ Dependency versions should be pinned and updated deliberately.
 
 ## Project Structure
 
-The intended repository structure:
-
-```text
-polish-legal-audit-ai/
-│
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   │   └── v1/
-│   │   ├── core/
-│   │   ├── db/
-│   │   ├── models/
-│   │   ├── schemas/
-│   │   ├── repositories/
-│   │   ├── services/
-│   │   │   ├── ingestion/
-│   │   │   ├── parsing/
-│   │   │   ├── references/
-│   │   │   ├── search/
-│   │   │   └── scoring/
-│   │   ├── agents/
-│   │   │   ├── definitions/
-│   │   │   ├── conflicts/
-│   │   │   ├── references/
-│   │   │   ├── gaps/
-│   │   │   ├── sanctions/
-│   │   │   ├── temporal/
-│   │   │   └── reviewer/
-│   │   ├── workflows/
-│   │   ├── integrations/
-│   │   │   └── legal_sources/
-│   │   └── main.py
-│   │
-│   ├── migrations/
-│   ├── tests/
-│   ├── pyproject.toml
-│   └── Dockerfile
-│
-├── frontend/
-│   ├── src/
-│   │   ├── app/
-│   │   ├── components/
-│   │   ├── features/
-│   │   ├── hooks/
-│   │   ├── lib/
-│   │   └── types/
-│   ├── tests/
-│   ├── package.json
-│   └── Dockerfile
-│
-├── config/
-│   ├── legal_corpus.yaml
-│   ├── analysis.yaml
-│   └── scoring.yaml
-│
-├── docs/
-│   ├── PROJECT_SPECIFICATION.md
-│   ├── ARCHITECTURE.md
-│   ├── DATA_MODEL.md
-│   ├── API_SPECIFICATION.md
-│   ├── AGENT_DESIGN.md
-│   ├── IMPLEMENTATION_PLAN.md
-│   └── ADR/
-│
-├── scripts/
-│   ├── init_db.py
-│   ├── sync_legal_corpus.py
-│   └── run_analysis.py
-│
-├── infra/
-│   └── postgres/
-│
-├── tests/
-│   └── e2e/
-│
-├── .env.example
-├── .gitignore
-├── docker-compose.yml
-├── Makefile
-└── README.md
-```
-
-This represents the target structure. Components should be introduced incrementally as implementation progresses.
+The target repository structure is defined in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#struktura-repozytorium). Components are introduced incrementally as implementation progresses.
 
 ---
 
@@ -382,8 +231,8 @@ For local development outside containers:
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd polish-legal-audit-ai
+git clone https://github.com/grzes71/plaai.git
+cd plaai
 ```
 
 ### 2. Configure environment variables
@@ -403,11 +252,11 @@ LOG_LEVEL=INFO
 DATABASE_URL=postgresql+psycopg://plaai:plaai_dev@postgres:5432/plaai
 
 OPENAI_API_KEY=your-api-key
-OPENAI_MODEL=your-selected-model
-OPENAI_EMBEDDING_MODEL=your-selected-embedding-model
+SESSION_SECRET=long-random-string
+PUBLIC_HOSTNAME=localhost
 ```
 
-Never commit `.env` or API credentials to Git.
+Never commit `.env` or API credentials to Git. OpenAI model names and the cost budget are set in `config/analysis.yaml`.
 
 ### 3. Start the environment
 
@@ -435,7 +284,13 @@ http://localhost:8000/health
 http://localhost:8000/docs
 ```
 
-### 7. Open the frontend
+### 7. Create the user account
+
+```bash
+docker compose exec backend python scripts/create_user.py
+```
+
+### 8. Open the frontend
 
 ```text
 http://localhost:3000
@@ -455,7 +310,7 @@ The initial corpus is configured through:
 config/legal_corpus.yaml
 ```
 
-The initial PoC should contain approximately 20–30 Polish acts covering multiple areas of law.
+The initial PoC should contain approximately 20–30 Polish acts covering multiple areas of law. The manifest contains a proposed list; Phase A uses the 6 acts marked `priority: 1`.
 
 The corpus must be configurable without modifying application code.
 
@@ -472,7 +327,8 @@ config/analysis.yaml
 This includes:
 
 - Enabled analysis types.
-- Model selection.
+- OpenAI model selection (chat and embeddings).
+- Cost budget (default: 10 USD per month, plus a per-run limit).
 - Batch sizes.
 - Retry policies.
 - Legal reference date.
@@ -486,39 +342,13 @@ Priority scoring parameters should be stored in:
 config/scoring.yaml
 ```
 
-This allows scoring weights and classification thresholds to be adjusted without modifying application code.
+This includes scoring weights, the 0–10 rubrics, Confidence Score components and the TOP 10 thresholds, so they can be adjusted without modifying application code.
 
 ---
 
 ## Priority Scoring
 
-Each potential legislative issue receives a priority score between 0 and 100.
-
-| Criterion | Weight |
-|---|---:|
-| Legal and social impact | 25% |
-| Scope of impact | 20% |
-| Risk to citizens' rights | 20% |
-| Legal uncertainty | 15% |
-| Practical likelihood | 10% |
-| Urgency | 10% |
-
-Formula:
-
-```python
-priority_score = (
-    legal_impact * 0.25
-    + scope * 0.20
-    + rights * 0.20
-    + ambiguity * 0.15
-    + likelihood * 0.10
-    + urgency * 0.10
-) * 10
-```
-
-Each input is evaluated on a scale from 0 to 10.
-
-### Priority Levels
+Each potential legislative issue receives a **Priority Score** (0–100) computed by deterministic code from six criteria rated 0–10 by an AI agent against fixed rubrics, and an independent **Confidence Score** (0–100) computed from the reviewer outcome and evidence quality.
 
 | Level | Score |
 |---|---:|
@@ -527,38 +357,22 @@ Each input is evaluated on a scale from 0 to 10.
 | P2 – Medium | 40–69 |
 | P3 – Low | 0–39 |
 
-### Confidence Score
+A high-priority issue with low confidence must not be presented as a confirmed legislative defect; it goes to a separate "needs verification" section.
 
-Confidence is calculated independently from priority.
-
-It represents how strongly the available evidence supports the existence of the detected problem.
-
-A high-priority issue with low confidence must not be presented as a confirmed legislative defect.
+Weights, rubrics, the confidence formula and the ranking rules are defined in [docs/SCORING.md](docs/SCORING.md).
 
 ---
 
 ## Development Workflow
 
-The recommended implementation order:
+The PoC is built in two phases:
 
-| Phase | Description |
-|---|---|
-| 1 | Infrastructure and project foundation |
-| 2 | Legal source integration |
-| 3 | Legal document ingestion |
-| 4 | Legal document parser |
-| 5 | Legal knowledge graph and references |
-| 6 | Definition and conflict analysis |
-| 7 | Gap and sanction analysis |
-| 8 | Temporal analysis |
-| 9 | Legal Reviewer |
-| 10 | Priority Engine |
-| 11 | Dashboard |
-| 12 | Quality validation |
+- **Phase A** – a thin end-to-end slice: ingestion from the Sejm ELI API, parsing, references and definitions, two analyses (`BROKEN_REFERENCE`, `DEFINITION_INCONSISTENCY`), Legal Reviewer, scoring, dashboard, login and VPS deployment.
+- **Phase B** – conflict, gap, sanction and temporal analyses on the full 20–30 act corpus.
 
-Each phase should produce working, tested functionality.
+The stage-by-stage plan is defined in [docs/SPEC.md](docs/SPEC.md#plan-implementacji). Each stage should produce working, tested functionality.
 
-Avoid implementing all agents before the legal data ingestion and parsing pipeline is reliable.
+Avoid implementing analysis agents before the legal data ingestion and parsing pipeline is reliable.
 
 ---
 
@@ -593,6 +407,8 @@ The project must include:
 - Regression tests.
 - Frontend E2E tests.
 
+LLM and legal-source calls are replaced with recorded fixtures in automated tests. Golden Dataset regression runs use the real OpenAI API, count against the budget and are started manually.
+
 ### Golden Dataset
 
 A curated dataset of legal examples should be used to evaluate the quality of the system.
@@ -607,21 +423,23 @@ It should include:
 - Issues fixed by legislative amendments.
 - Correct legal provisions that must not be flagged.
 
-Precision and evidence correctness are more important than the total number of generated findings.
+Precision and evidence correctness are more important than the total number of generated findings. The dataset format is defined in [docs/QUALITY.md](docs/QUALITY.md).
+
+---
+
+## Deployment
+
+PLAAI runs on a private VPS for a single user, with Docker Compose behind Caddy (automatic TLS) and in-app login. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ---
 
 ## Legal Data Sources
 
-PLAAI should prioritize official sources:
+The PoC uses a single source: the public [ELI API of the Polish Sejm](https://api.sejm.gov.pl/eli.html) (`https://api.sejm.gov.pl/eli`), which provides act metadata, HTML and PDF text, act structure and links between acts. See [ADR-0001](docs/ADR/0001-legal-data-source.md).
 
-- [ELI – European Legislation Identifier](https://eli.gov.pl/)
-- [ISAP – Internetowy System Aktów Prawnych](https://isap.sejm.gov.pl/)
-- [Rządowe Centrum Legislacji](https://legislacja.gov.pl/)
+[ISAP](https://isap.sejm.gov.pl/) and the [Government Legislation Centre](https://legislacja.gov.pl/) are possible extensions after the PoC. [eli.gov.pl](https://eli.gov.pl/) provides persistent identifiers and links.
 
-The integration layer must verify available interfaces, document formats, historical versions, and source usage conditions.
-
-Do not assume undocumented API endpoints or fabricate legal metadata.
+The integration layer must verify available interfaces, document formats, historical versions, and source usage conditions. Do not assume undocumented API endpoints or fabricate legal metadata.
 
 All legal documents must retain their original source references.
 
@@ -635,8 +453,8 @@ The project specification is the primary source of truth for AI coding agents.
 
 Before implementing any feature, an agent must:
 
-1. Read `docs/PROJECT_SPECIFICATION.md`.
-2. Read relevant architecture and module specifications.
+1. Read [docs/SPEC.md](docs/SPEC.md).
+2. Read the topic documents relevant to the task (listed in the documentation map in `docs/SPEC.md`).
 3. Inspect the existing implementation.
 4. Identify requirements and acceptance criteria.
 5. Implement a small, isolated change.
@@ -658,7 +476,7 @@ AI agents must not:
 - Mark unverified hypotheses as confirmed.
 - Silently change architectural decisions.
 
-Important architectural decisions should be documented in `docs/ADR/`.
+Important architectural decisions should be documented in [docs/ADR/](docs/ADR/). Full rules: [docs/DEVELOPMENT_RULES.md](docs/DEVELOPMENT_RULES.md).
 
 ### Definition of Done
 
@@ -675,67 +493,23 @@ A feature is complete only when:
 
 ## Roadmap
 
-### Milestone 1 – Foundation
+The roadmap follows the stages in [docs/SPEC.md](docs/SPEC.md#plan-implementacji).
 
-- [ ] Repository structure.
-- [ ] Docker Compose.
-- [ ] PostgreSQL and pgvector.
-- [ ] FastAPI skeleton.
-- [ ] Next.js skeleton.
-- [ ] Database migrations.
-- [ ] Logging and health checks.
+### Phase A
 
-### Milestone 2 – Legal Data
+- [ ] 1. Foundation – repository, Docker Compose (dev and prod), PostgreSQL + pgvector, FastAPI, Next.js, migrations, login, health checks.
+- [ ] 2. Legal data – Sejm ELI API client, verified corpus manifest, versions, SHA-256, idempotent import.
+- [ ] 3. Parser – HTML parsing, provision hierarchy, stable provision IDs, parsing quality report.
+- [ ] 4. Knowledge base – references and resolution, legal definitions, embeddings, hybrid search.
+- [ ] 5. Phase A analyses – Reference Analyzer, Definition Analyzer, Legal Reviewer, quote validation, budget guard.
+- [ ] 6. Scoring – Priority Engine, Confidence Score, statuses, deduplication, TOP 10.
+- [ ] 7. Dashboard – TOP 10, issue details, act browser, analysis history, filters.
+- [ ] 8. Phase A validation – Golden Dataset, Precision/Recall, quality report.
 
-- [ ] Legal source connectors.
-- [ ] Initial corpus manifest.
-- [ ] Act metadata ingestion.
-- [ ] Legal document download.
-- [ ] Historical version storage.
-- [ ] SHA-256 integrity checks.
+### Phase B
 
-### Milestone 3 – Legal Knowledge Base
-
-- [ ] Legal document parser.
-- [ ] Structured provisions.
-- [ ] Definition extraction.
-- [ ] Reference extraction.
-- [ ] Reference resolution.
-- [ ] Vector indexing.
-
-### Milestone 4 – AI Analysis
-
-- [ ] Definition Analyzer.
-- [ ] Conflict Detector.
-- [ ] Reference Analyzer.
-- [ ] Gap Analyzer.
-- [ ] Sanction Analyzer.
-- [ ] Temporal Analyzer.
-- [ ] Legal Reviewer.
-
-### Milestone 5 – Prioritization
-
-- [ ] Priority Engine.
-- [ ] Confidence scoring.
-- [ ] Issue lifecycle.
-- [ ] TOP 10 ranking.
-- [ ] Evidence validation.
-
-### Milestone 6 – User Interface
-
-- [ ] Dashboard.
-- [ ] Issue details.
-- [ ] Legal act browser.
-- [ ] Analysis history.
-- [ ] Filtering and search.
-
-### Milestone 7 – Quality
-
-- [ ] Golden Dataset.
-- [ ] Precision and Recall evaluation.
-- [ ] Regression testing.
-- [ ] Scoring calibration.
-- [ ] PoC evaluation report.
+- [ ] 9. Conflict, Gap, Sanction and Temporal analyses on the full corpus.
+- [ ] 10. Final validation – extended Golden Dataset, regression, scoring calibration, PoC report.
 
 ---
 
@@ -762,7 +536,7 @@ The system must communicate these limitations clearly to its users.
 
 ## License
 
-License: To be determined.
+Code is released under the [MIT License](LICENSE).
 
 Before publishing or distributing the project, verify the licensing and reuse conditions of all external datasets, legal documents, dependencies, and third-party services.
 
@@ -772,7 +546,7 @@ Before publishing or distributing the project, verify the licensing and reuse co
 
 **Current stage:** Initial specification and architecture.
 
-The first development milestone is to establish the local Docker Compose environment and implement the legal data ingestion pipeline.
+The specification is split into topic documents in [docs/](docs/SPEC.md). The first development milestone is the foundation (stage 1): local and VPS Docker Compose environment with login, followed by the legal data ingestion pipeline.
 
 The project should evolve incrementally, with the specification, implementation, and test suite kept in sync.
 
