@@ -11,16 +11,26 @@ Aplikacja działa na prywatnym VPS (OVH) dla jednego użytkownika, w Docker Comp
 | CPU | 2 vCPU | Parsowanie i embeddingi są lekkie; LLM działa w chmurze OpenAI |
 | RAM | 4 GB | PostgreSQL, backend, worker, frontend i Caddy |
 | Dysk | 40 GB SSD | Korpus 20–30 ustaw z wersjami to setki MB; reszta na kopie zapasowe i obrazy |
-| System | Ubuntu 24.04 LTS lub Debian 12 | Docker Engine i Docker Compose v2 |
+| System | Ubuntu LTS | Docker Engine i Docker Compose v2 |
 
-Parametry konkretnego VPS należy wpisać tutaj po jego wyborze.
+### Serwer produkcyjny
+
+| Zasób | Wartość | Ocena |
+|---|---|---|
+| System | Ubuntu 26.04.1 LTS, wirtualizacja KVM | Spełnia wymagania |
+| CPU | 4 vCPU (Intel Haswell) | Z zapasem |
+| RAM | 7,6 GiB | Z zapasem; wystarcza także na budowanie obrazu Next.js na serwerze |
+| Dysk | 72 GB (69 GB wolne) | Z zapasem na korpus, obrazy i 7+4 kopie bazy |
+
+Limity pamięci kontenerów (`mem_limit`): postgres 2 GB, backend 1 GB, worker 1,5 GB, frontend 1 GB, caddy 256 MB. Reszta zostaje dla systemu i budowania obrazów.
 
 ## Nazwa hosta i TLS
 
-1. Aplikacja wymaga nazwy DNS wskazującej na VPS. Może to być własna domena albo nazwa hosta nadana przez OVH (np. `vps-xxxxxxx.vps.ovh.net`).
-2. Nazwa jest ustawiana w zmiennej `PUBLIC_HOSTNAME`.
-3. Caddy automatycznie uzyskuje i odnawia certyfikat Let's Encrypt.
-4. Ruch HTTP jest przekierowywany na HTTPS.
+1. Domena właściciela: `v-app.pl`. Aplikacja działa pod subdomeną `plaai.v-app.pl`, żeby domena główna pozostała wolna dla innych usług.
+2. W DNS domeny trzeba dodać rekord `A` (oraz `AAAA`, jeżeli VPS ma IPv6) `plaai.v-app.pl` wskazujący na adres VPS.
+3. Nazwa jest ustawiana w zmiennej `PUBLIC_HOSTNAME=plaai.v-app.pl`.
+4. Caddy automatycznie uzyskuje i odnawia certyfikat Let's Encrypt.
+5. Ruch HTTP jest przekierowywany na HTTPS.
 
 ## Usługi i sieć
 
