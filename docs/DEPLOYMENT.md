@@ -8,7 +8,7 @@ Aplikacja działa na prywatnym VPS (OVH) dla jednego użytkownika, w Docker Comp
 
 | Zasób | Minimum | Uwagi |
 |---|---|---|
-| CPU | 2 vCPU | Parsowanie i embeddingi są lekkie; LLM działa w chmurze OpenAI |
+| CPU | 2 vCPU | Parsowanie i embeddingi są lekkie; LLM działa w chmurze providera AI |
 | RAM | 4 GB | PostgreSQL, backend, worker, frontend i Caddy |
 | Dysk | 40 GB SSD | Korpus 20–30 ustaw z wersjami to setki MB; reszta na kopie zapasowe i obrazy |
 | System | Ubuntu LTS | Docker Engine i Docker Compose v2 |
@@ -43,7 +43,7 @@ Limity pamięci kontenerów (`mem_limit`): postgres 2 GB, backend 1 GB, worker 1
 ## Konfiguracja produkcyjna
 
 - `docker-compose.prod.yml` nadpisuje środowisko lokalne: obrazy produkcyjne (Next.js `next start`, backend bez `--reload`), `restart: unless-stopped`, usługa `caddy`, brak mapowania portów bazy.
-- Sekrety (`OPENAI_API_KEY`, `SESSION_SECRET`, hasło bazy) są w pliku `.env` na serwerze z uprawnieniami `600`, nigdy w repozytorium.
+- Sekrety (`AI_API_KEY`, `AI_EMBEDDING_API_KEY`, `SESSION_SECRET`, hasło bazy) są w pliku `.env` na serwerze z uprawnieniami `600`, nigdy w repozytorium.
 - Konto użytkownika tworzy się raz: `docker compose exec backend python scripts/create_user.py`.
 
 ## Aktualizacja

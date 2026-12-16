@@ -4,7 +4,7 @@
 
 Plan realizuje Fazę A w trzech kamieniach milowych. Najpierw powstaje cienki przekrój end-to-end na dwóch aktach i jednej analizie bez LLM, potem przekrój jest poszerzany o LLM, drugą analizę i pełny korpus Fazy A.
 
-| Kamień milowy | Etapy SPEC | Rezultat | Koszt OpenAI |
+| Kamień milowy | Etapy SPEC | Rezultat | Koszt AI |
 |---|---|---|---|
 | M1. Fundament | 1 | Pusta aplikacja z logowaniem działa lokalnie i na `plaai.v-app.pl` | 0 USD |
 | M2. Przekrój end-to-end | 2, 3, 4, 6, 7 (częściowo) | 2 akty z API → parser → odesłania → BROKEN_REFERENCE regułami → scoring → TOP 10 na dashboardzie | 0 USD |
@@ -93,7 +93,7 @@ Wymaga od właściciela: rekordu DNS `A` dla `plaai.v-app.pl` i dostępu do VPS 
 
 ### F-07. CI w GitHub Actions
 
-Lint (ruff, eslint), typy (mypy lub pyright, tsc), testy backendu i frontendu na każdym PR. Bez wywołań OpenAI i ELI API.
+Lint (ruff, eslint), typy (mypy lub pyright, tsc), testy backendu i frontendu na każdym PR. Bez wywołań API providera AI i ELI API.
 
 Kryteria akceptacji:
 
@@ -104,7 +104,7 @@ Kryteria akceptacji:
 
 ## M2. Przekrój end-to-end (bez LLM)
 
-Cel: pokazać cały przepływ od pobrania aktu do pozycji w TOP 10 na dwóch aktach, zanim pojawi się jakikolwiek koszt OpenAI. Akty startowe: Prawo budowlane i Kodeks postępowania administracyjnego (wzajemne odesłania).
+Cel: pokazać cały przepływ od pobrania aktu do pozycji w TOP 10 na dwóch aktach, zanim pojawi się jakikolwiek koszt AI. Akty startowe: Prawo budowlane i Kodeks postępowania administracyjnego (wzajemne odesłania).
 
 | ID | Zadanie | Rozmiar | Zależy od |
 |---|---|---|---|
@@ -187,7 +187,7 @@ Kryteria akceptacji:
 
 - `POST /api/v1/analyses` uruchamia analizę w workerze i zwraca `202`.
 - Każdy kandydat ma zweryfikowany cytat i wskazanie reguły.
-- Analiza nie wywołuje OpenAI (sprawdzone testem).
+- Analiza nie wywołuje modelu AI (sprawdzone testem).
 
 ### D-08. Problemy, statusy, deduplikacja, scoring
 
@@ -216,7 +216,7 @@ Kryteria akceptacji:
 
 | ID | Zadanie | Rozmiar | Zależy od |
 |---|---|---|---|
-| A-01 | Integracja OpenAI, rejestr promptów, budżet | M | D-08 |
+| A-01 | Integracja z providerem AI, rejestr promptów, budżet | M | D-08 |
 | A-02 | Wybór modeli i szacunek kosztu (ADR) | S | A-01 |
 | A-03 | Ocena LLM kandydatów BROKEN_REFERENCE | M | A-01 |
 | A-04 | Ekstrakcja definicji legalnych | M | D-04 |
@@ -228,9 +228,9 @@ Kryteria akceptacji:
 | A-10 | Golden Dataset Fazy A i ewaluacja | L | A-06, A-08 |
 | A-11 | Raport jakości Fazy A | S | A-10 |
 
-### A-01. Integracja OpenAI, rejestr promptów, budżet
+### A-01. Integracja z providerem AI, rejestr promptów, budżet
 
-Klient OpenAI z zapisem tokenów i kosztu, cennik w `config/analysis.yaml`, prompty jako wersjonowane pliki, cache po `input_hash`, strażnik budżetu (miesięczny i na uruchomienie), `GET /api/v1/budget`, widżet budżetu na dashboardzie.
+Klient API zgodnego z OpenAI (SDK `openai` z `base_url` z `.env`, [ADR-0006](ADR/0006-ai-provider-configuration.md)) z zapisem providera, modelu, tokenów i kosztu, cennik w `config/analysis.yaml`, prompty jako wersjonowane pliki, cache po `input_hash`, strażnik budżetu (miesięczny i na uruchomienie), `GET /api/v1/budget`, widżet budżetu na dashboardzie.
 
 Kryteria akceptacji:
 
@@ -240,7 +240,7 @@ Kryteria akceptacji:
 
 ### A-02. Wybór modeli i szacunek kosztu (ADR)
 
-Wybór modelu oceny, modelu Reviewera i modelu embeddingów na podstawie aktualnego cennika OpenAI. Pomiar kosztu na 2 aktach startowych i ekstrapolacja na 6 aktów.
+Wybór modelu oceny, modelu Reviewera i modelu embeddingów na podstawie aktualnych cenników providerów (np. OpenAI, DeepSeek, Gemini). Pomiar kosztu na 2 aktach startowych i ekstrapolacja na 6 aktów.
 
 Kryteria akceptacji:
 
@@ -343,5 +343,5 @@ M3:  A-01 → A-02, A-03 → A-07 → A-08
 |---|---|
 | Przed F-06 | Rekord DNS `A` dla `plaai.v-app.pl`, dostęp do VPS |
 | Przed D-01 | Zgoda na dostęp środowiska do `api.sejm.gov.pl` albo wykonanie weryfikacji lokalnie |
-| Przed A-01 | Klucz OpenAI ustawiony w `.env` na VPS i limit wydatków w panelu OpenAI |
+| Przed A-01 | Wybrany provider, klucz `AI_API_KEY` w `.env` na VPS i limit wydatków w panelu providera |
 | W A-10 | Zatwierdzenie przypadków Golden Dataset |

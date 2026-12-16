@@ -14,8 +14,8 @@
 | Baza danych | PostgreSQL |
 | Wyszukiwanie semantyczne | pgvector |
 | Workflow agentów | LangGraph |
-| LLM | OpenAI API (oficjalny SDK `openai` dla Pythona) |
-| Embeddings | Model embeddingowy OpenAI; nazwa i wymiar w `config/analysis.yaml` |
+| LLM | Dowolny provider z API zgodnym z OpenAI Chat Completions (SDK `openai` z `base_url`), wybierany w `.env` – [ADR-0006](ADR/0006-ai-provider-configuration.md) |
+| Embeddings | Model embeddingowy przez API zgodne z OpenAI; provider może być inny niż dla czatu |
 | Zadania w tle | Kolejka w PostgreSQL + kontener `worker` |
 | Reverse proxy (produkcja) | Caddy z automatycznym TLS |
 | Frontend | Next.js + TypeScript |
@@ -46,7 +46,7 @@ System składa się z następujących komponentów:
 | Evidence Validator | A | Deterministyczna weryfikacja cytatów |
 | Priority Engine | A | Deterministyczny scoring ([SCORING.md](SCORING.md)) |
 | Issue Management | A | Statusy, deduplikacja, historia |
-| Budget Guard | A | Limity kosztów OpenAI |
+| Budget Guard | A | Limity kosztów AI |
 | Job Worker | A | Wykonanie zadań w tle |
 | REST API | A | FastAPI ([API_SPECIFICATION.md](API_SPECIFICATION.md)) |
 | Frontend Dashboard | A | Next.js ([FRONTEND.md](FRONTEND.md)) |
@@ -220,14 +220,17 @@ Minimalne wymagane zmienne:
 
 ```env
 DATABASE_URL=
-OPENAI_API_KEY=
+AI_PROVIDER=
+AI_API_KEY=
+AI_BASE_URL=
+AI_MODEL=
 APP_ENV=development
 LOG_LEVEL=INFO
 SESSION_SECRET=
 PUBLIC_HOSTNAME=
 ```
 
-Modele OpenAI i budżet są ustawiane w `config/analysis.yaml`, nie w zmiennych środowiskowych.
+Provider, klucz, adres API i model AI są ustawiane w `.env` (pełna lista w `.env.example`). Budżet i cennik modeli są w `config/analysis.yaml`.
 
 Wartości rzeczywiste należy dostarczyć lokalnie przez `.env`.
 

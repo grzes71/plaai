@@ -309,16 +309,34 @@ fingerprint = sha256(issue_type + "|" + posortowane logical_provision_id z ról 
 
 ### Budżet LLM
 
-Miesięczny limit kosztów OpenAI wynosi **10 USD** i jest ustawiany w `config/analysis.yaml` (`budget.monthly_usd`).
+Miesięczny limit kosztów AI wynosi **10 USD** i jest ustawiany w `config/analysis.yaml` (`budget.monthly_usd`).
 
-1. Każde wywołanie modelu zapisuje zużycie tokenów i koszt wyliczony z cennika w `config/analysis.yaml`.
+1. Każde wywołanie modelu zapisuje providera, model, zużycie tokenów i koszt wyliczony z cennika w `config/analysis.yaml` (klucz `<AI_PROVIDER>/<model>`). Model bez ceny w cenniku nie może zostać użyty: analiza nie startuje z błędem konfiguracji.
 2. Przed uruchomieniem analizy system szacuje koszt na podstawie liczby kandydatów i średniego zużycia tokenów. Jeżeli szacunek przekracza pozostały budżet miesiąca, analiza nie startuje i API zwraca błąd `BUDGET_EXCEEDED` z szacunkiem.
 3. W trakcie analizy, po przekroczeniu limitu na uruchomienie (`budget.per_run_usd`) lub limitu miesięcznego, workflow kończy bieżące wywołanie, zapisuje wyniki i kończy się statusem `STOPPED_BUDGET`.
 4. Wyniki wywołań są cache'owane po `input_hash` (model, wersja promptu, treść wejścia). Powtórna analiza niezmienionych przepisów nie wywołuje modelu.
 5. Embeddingi są liczone raz dla każdego `content_hash` przepisu.
 6. Dashboard pokazuje wykorzystanie budżetu w bieżącym miesiącu.
 
-Domyślne modele są ustawiane w `config/analysis.yaml` i dobierane do budżetu: tańszy model do oceny kandydatów, mocniejszy do Legal Reviewera. Konkretne nazwy modeli wybiera się w etapie 5 na podstawie aktualnego cennika OpenAI i zapisuje w ADR.
+### Provider i modele
+
+Provider AI jest wybierany w `.env` i może zostać zmieniony bez zmian w kodzie ([ADR-0006](ADR/0006-ai-provider-configuration.md)). Wymagane jest API zgodne z OpenAI Chat Completions z obsługą odpowiedzi w formacie JSON.
+
+| Zmienna | Znaczenie |
+|---|---|
+| `AI_PROVIDER` | Nazwa providera (np. `openai`, `deepseek`, `gemini`), zapisywana przy każdym wywołaniu |
+| `AI_API_KEY` | Klucz API |
+| `AI_BASE_URL` | Adres API zgodnego z OpenAI; pusty = oficjalne API OpenAI |
+| `AI_MODEL` | Model do oceny kandydatów i ocen priorytetu |
+| `AI_REVIEWER_MODEL` | Opcjonalny mocniejszy model dla Legal Reviewera (domyślnie `AI_MODEL`) |
+| `AI_EMBEDDING_PROVIDER`, `AI_EMBEDDING_API_KEY`, `AI_EMBEDDING_BASE_URL`, `AI_EMBEDDING_MODEL` | Model embeddingów; puste wartości dziedziczą z `AI_*`. Potrzebne, gdy provider czatu nie udostępnia embeddingów (np. DeepSeek) |
+
+Zasady:
+
+1. `AnalysisRun` zapisuje providera i model, a cache wyników uwzględnia je w `input_hash`, więc zmiana providera nie miesza wyników.
+2. Zmiana modelu embeddingów wymaga przeliczenia wektorów, bo różne modele mają różny wymiar. Wymiar jest zapisywany przy indeksie, a niezgodność zatrzymuje analizę z czytelnym błędem.
+3. Zmiana providera lub modelu jest zmianą wymagającą regresji na Golden Dataset ([QUALITY.md](QUALITY.md#testy-regresyjne)).
+4. Konkretne modele wybiera się w zadaniu A-02 na podstawie cenników providerów i zapisuje w ADR.
 
 ---
 

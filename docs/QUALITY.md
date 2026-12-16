@@ -31,7 +31,7 @@ Obejmują:
 - zapis wyników;
 - odczyt przez REST API.
 
-Testy integracyjne i jednostkowe nie wywołują prawdziwego API OpenAI ani ELI API. Używają nagranych odpowiedzi (fixtures) oznaczonych jako dane testowe. Nagrania odpowiedzi ELI API są prawdziwymi odpowiedziami źródła z datą pobrania.
+Testy integracyjne i jednostkowe nie wywołują prawdziwego API providera AI ani ELI API. Używają nagranych odpowiedzi (fixtures) oznaczonych jako dane testowe. Nagrania odpowiedzi ELI API są prawdziwymi odpowiedziami źródła z datą pobrania.
 
 ## Zestaw testowy parsera
 
@@ -104,4 +104,4 @@ powinna być oceniana na tym samym Golden Dataset.
 
 Wyniki należy porównywać z poprzednią wersją.
 
-Uruchomienia regresyjne na Golden Dataset zużywają budżet OpenAI i są uruchamiane ręcznie, nie w każdym CI. Koszt jednego uruchomienia regresji musi być zapisany w raporcie.
+Uruchomienia regresyjne na Golden Dataset zużywają budżet AI i są uruchamiane ręcznie, nie w każdym CI. Koszt jednego uruchomienia regresji musi być zapisany w raporcie.

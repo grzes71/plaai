@@ -6,7 +6,7 @@ Specyfikacja funkcjonalna i techniczna – dokument główny.
 **Status:** Projektowa – źródło prawdy dla implementacji  
 **Język aplikacji:** polski (interfejs i treści); nazwy pól, enumów i kodu po angielsku  
 **Docelowe środowisko:** lokalne Docker Compose (development) oraz prywatny VPS (OVH) dla jednego użytkownika  
-**Model AI:** OpenAI API (Python)  
+**Model AI:** dowolny provider z API zgodnym z OpenAI (np. OpenAI, DeepSeek, Gemini), wybierany w `.env` ([ADR-0006](ADR/0006-ai-provider-configuration.md))  
 **Typ systemu:** wieloagentowa platforma do analizy polskiego prawa  
 **Główny użytkownik:** właściciel projektu (jedno konto)
 
@@ -30,7 +30,7 @@ Specyfikacja jest podzielona na pliki tematyczne. W razie rozbieżności obowią
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Wdrożenie na VPS |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Zadania Fazy A z kryteriami akceptacji |
 | [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) | Zasady pracy agenta AI implementującego projekt |
-| [ADR/](ADR/) | Zapisane decyzje architektoniczne |
+| [ADR/](ADR/) | Zapisane decyzje architektoniczne (m.in. [ADR-0006](ADR/0006-ai-provider-configuration.md): provider AI) |
 
 ---
 
@@ -108,7 +108,7 @@ Faza A korzysta z podzbioru 5–8 aktów oznaczonych `priority: 1`, wybranych ta
 - dashboard TOP 10, karty problemów, historia analiz i zmian statusu;
 - logowanie jednego użytkownika;
 - wdrożenie na VPS;
-- limit kosztów OpenAI: **10 USD miesięcznie** (zob. [AGENT_DESIGN.md](AGENT_DESIGN.md#budżet-llm)).
+- limit kosztów AI: **10 USD miesięcznie** (zob. [AGENT_DESIGN.md](AGENT_DESIGN.md#budżet-llm)).
 
 Wybór tych dwóch analiz uzasadnia [ADR-0002](ADR/0002-poc-phase-a-analyses.md): da się je w dużej części sprawdzić kodem, są tanie i można ocenić ich wyniki bez opinii prawnika.
 

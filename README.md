@@ -194,7 +194,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Database | PostgreSQL with pgvector |
 | Background jobs | PostgreSQL job queue + `worker` container |
 | AI orchestration | LangGraph |
-| AI models | OpenAI API (Python SDK) |
+| AI models | Any OpenAI-compatible API (OpenAI, DeepSeek, Gemini, …), selected in `.env` |
 | Frontend | Next.js, TypeScript, Tailwind CSS |
 | Tests | pytest, Vitest, Playwright |
 | Deployment | Docker Compose, Caddy (TLS) on a private VPS |
@@ -216,7 +216,7 @@ Before running PLAAI, make sure the following tools are installed:
 - Docker Engine or Docker Desktop.
 - Docker Compose v2.
 - Git.
-- An OpenAI API key.
+- An API key for an OpenAI-compatible AI provider (needed from milestone M3).
 
 For local development outside containers:
 
@@ -252,12 +252,15 @@ LOG_LEVEL=INFO
 
 DATABASE_URL=postgresql+psycopg://plaai:plaai_dev@postgres:5432/plaai
 
-OPENAI_API_KEY=your-api-key
+AI_PROVIDER=deepseek
+AI_API_KEY=your-api-key
+AI_BASE_URL=https://api.deepseek.com
+AI_MODEL=deepseek-flash
 SESSION_SECRET=long-random-string
 PUBLIC_HOSTNAME=localhost
 ```
 
-Never commit `.env` or API credentials to Git. OpenAI model names and the cost budget are set in `config/analysis.yaml`.
+Never commit `.env` or API credentials to Git. The AI provider, endpoint and model are set in `.env` (see `.env.example` and [ADR-0006](docs/ADR/0006-ai-provider-configuration.md)); the cost budget and model prices are in `config/analysis.yaml`.
 
 ### 3. Start the environment
 
@@ -328,7 +331,7 @@ config/analysis.yaml
 This includes:
 
 - Enabled analysis types.
-- OpenAI model selection (chat and embeddings).
+- Model prices per `<AI_PROVIDER>/<model>` (used by the budget guard).
 - Cost budget (default: 10 USD per month, plus a per-run limit).
 - Batch sizes.
 - Retry policies.
@@ -400,7 +403,7 @@ The project must include:
 - Regression tests.
 - Frontend E2E tests.
 
-LLM and legal-source calls are replaced with recorded fixtures in automated tests. Golden Dataset regression runs use the real OpenAI API, count against the budget and are started manually.
+LLM and legal-source calls are replaced with recorded fixtures in automated tests. Golden Dataset regression runs use the real AI provider API, count against the budget and are started manually.
 
 ### Golden Dataset
 

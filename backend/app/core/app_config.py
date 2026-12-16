@@ -46,10 +46,20 @@ class Budget(BaseModel):
         return self
 
 
+class ModelPrice(BaseModel):
+    """Price in USD per one million tokens."""
+
+    input_per_1m_usd: float = Field(ge=0)
+    output_per_1m_usd: float = Field(0, ge=0)
+
+
 class AnalysisConfig(BaseModel):
     issue_types: list[str] = Field(min_length=1)
     enabled_analyses: list[str] = Field(default_factory=list)
     budget: Budget
+    # Keyed by "<AI_PROVIDER>/<model>". A model without a price cannot be used, because its cost
+    # could not be counted against the budget.
+    pricing: dict[str, ModelPrice] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def enabled_are_known(self) -> "AnalysisConfig":
