@@ -28,6 +28,7 @@ Specyfikacja jest podzielona na pliki tematyczne. W razie rozbieżności obowią
 | [FRONTEND.md](FRONTEND.md) | Widoki i zasady UI |
 | [QUALITY.md](QUALITY.md) | Testy, Golden Dataset, metryki |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Wdrożenie na VPS |
+| [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Zadania Fazy A z kryteriami akceptacji |
 | [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) | Zasady pracy agenta AI implementującego projekt |
 | [ADR/](ADR/) | Zapisane decyzje architektoniczne |
 
@@ -158,7 +159,7 @@ Architektura powinna jednak umożliwiać rozwijanie tych funkcji.
 
 ## Plan implementacji
 
-Etapy są realizowane po kolei. Każdy kończy się działającą, przetestowaną funkcjonalnością. Szczegółowe zadania i kryteria akceptacji zawiera `docs/IMPLEMENTATION_PLAN.md`, tworzony po zatwierdzeniu specyfikacji.
+Etapy są realizowane po kolei. Każdy kończy się działającą, przetestowaną funkcjonalnością. Szczegółowe zadania Fazy A i kryteria akceptacji zawiera [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
 | Etap | Faza | Zakres | Rezultat |
 |---|---|---|---|
