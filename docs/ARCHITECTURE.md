@@ -128,6 +128,9 @@ plaai/
 │   │   └── main.py
 │   │
 │   ├── migrations/
+│   ├── scripts/              # skrypty uruchamiane w kontenerze backendu
+│   │   ├── create_user.py
+│   │   └── export_openapi.py
 │   ├── tests/
 │   │   ├── unit/
 │   │   ├── integration/
@@ -168,8 +171,6 @@ plaai/
 │   └── ADR/
 │
 ├── scripts/
-│   ├── init_db.py
-│   ├── create_user.py
 │   ├── backup_db.sh
 │   ├── sync_legal_corpus.py
 │   └── run_analysis.py

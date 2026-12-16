@@ -237,10 +237,11 @@ cd plaai
 
 ### 2. Configure environment variables
 
-Create your local environment file:
+Create your local environment file and generate a session secret:
 
 ```bash
 cp .env.example .env
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"   # paste as SESSION_SECRET
 ```
 
 Configure the required values:
@@ -287,7 +288,7 @@ http://localhost:8000/docs
 ### 7. Create the user account
 
 ```bash
-docker compose exec backend python scripts/create_user.py
+make user   # docker compose exec backend python scripts/create_user.py
 ```
 
 ### 8. Open the frontend
@@ -296,7 +297,7 @@ docker compose exec backend python scripts/create_user.py
 http://localhost:3000
 ```
 
-**Note:** These commands describe the intended development workflow. They should be considered operational only after the corresponding services and endpoints have been implemented.
+As of milestone M1 the stack runs end to end: login, an empty dashboard, the health check and the background job queue. Legal data and analyses arrive in milestones M2 and M3 ([docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)).
 
 ---
 
@@ -378,22 +379,14 @@ Avoid implementing analysis agents before the legal data ingestion and parsing p
 
 ## Testing
 
-Run backend tests:
+Backend tests need a PostgreSQL database with pgvector; `make test-backend` starts a throwaway one in Docker on port 5433. Requires [uv](https://docs.astral.sh/uv/) and Node.js.
 
 ```bash
-docker compose exec backend pytest
-```
-
-Run frontend tests:
-
-```bash
-docker compose exec frontend npm test
-```
-
-Run the complete test suite:
-
-```bash
-make test
+make test           # backend (pytest) and frontend (Vitest) unit and integration tests
+make lint           # ruff, eslint, tsc
+make test-e2e       # Playwright against a running stack (make up, make user first);
+                    # set PLAAI_E2E_PASSWORD to the user's password
+make api-types      # regenerate backend/openapi.json and frontend API types after API changes
 ```
 
 The project must include:

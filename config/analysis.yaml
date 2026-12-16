@@ -1,0 +1,24 @@
+# PLAAI – konfiguracja analiz (docs/AGENT_DESIGN.md)
+
+# Typy problemów (docs/AGENT_DESIGN.md, "Klasyfikacja problemów legislacyjnych").
+issue_types:
+  - BROKEN_REFERENCE
+  - DEFINITION_INCONSISTENCY
+  - NORMATIVE_CONFLICT
+  - LEGAL_GAP
+  - INCOMPLETE_PROCEDURE
+  - SANCTION_INCONSISTENCY
+  - TEMPORAL_INCONSISTENCY
+  - SCOPE_INCONSISTENCY
+  - AMBIGUITY
+  - LEGISLATIVE_TECHNIQUE
+
+# Analizy włączane kolejno w zadaniach D-07 i A-06.
+enabled_analyses: []
+
+# Budżet OpenAI (docs/AGENT_DESIGN.md, "Budżet LLM").
+budget:
+  monthly_usd: 10.0
+  per_run_usd: 2.0
+
+# Modele i cennik są uzupełniane w zadaniu A-02 (ADR).

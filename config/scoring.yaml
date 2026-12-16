@@ -1,0 +1,15 @@
+# PLAAI – konfiguracja scoringu (docs/SCORING.md)
+
+weights:
+  legal_impact: 0.25
+  scope: 0.20
+  rights: 0.20
+  ambiguity: 0.15
+  likelihood: 0.10
+  urgency: 0.10
+
+thresholds:
+  top10_confidence: 60
+  review_priority: 70
+
+# Rubryki ocen i składniki Confidence Score są dodawane w zadaniu D-08.
