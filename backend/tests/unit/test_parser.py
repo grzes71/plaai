@@ -12,6 +12,11 @@ CASES = {
     "kpa_2024": ("DU/2024/572", "DU/1960/168"),
     "pb_original": ("DU/1994/414", "DU/1994/414"),
     "kpa_original": ("DU/1960/168", "DU/1960/168"),
+    # the other four Phase A acts (A-09): newest consolidated texts with HTML
+    "ugn_2024": ("DU/2024/1145", "DU/1997/741"),
+    "usg_2024": ("DU/2024/1465", "DU/1990/95"),
+    "zabytki_2024": ("DU/2024/1292", "DU/2003/1568"),
+    "planowanie_2024": ("DU/2024/1130", "DU/2003/717"),
 }
 
 
@@ -44,6 +49,30 @@ def test_counts_of_starter_acts(parsed):
     assert parsed["pb_2024"].report["articles"] == 233
     assert parsed["kpa_2024"].report["articles"] == 304
     assert parsed["kpa_2024"].report["counts_by_type"]["SECTION"] == 541
+    # A-09: article counts from the API struct of the four other Phase A acts
+    assert parsed["ugn_2024"].report["articles"] == 305
+    assert parsed["usg_2024"].report["articles"] == 166
+    assert parsed["zabytki_2024"].report["articles"] == 178
+    assert parsed["planowanie_2024"].report["articles"] == 146
+
+
+def test_unnumbered_paragraph_is_part_of_the_article(parsed):
+    # samorząd gminny art. 59 has one paragraph without a number (data-id="pass_")
+    usg = by_id(parsed["usg_2024"])
+    art = usg["DU/1990/95:art-59"]
+    assert art.original_text == (
+        "Art. 59. Dyspozycja środkami pieniężnymi gminy jest oddzielona od kasowego jej wykonania."
+    )
+    assert not any(u.provision_type == "UNKNOWN" for u in parsed["usg_2024"].units)
+
+
+def test_described_units_of_the_other_phase_a_acts(parsed):
+    # hand-checked against the HTML of the consolidated texts on 2026-12-19
+    ugn, zab = by_id(parsed["ugn_2024"]), by_id(parsed["zabytki_2024"])
+    plan = by_id(parsed["planowanie_2024"])
+    assert ugn["DU/1997/741:art-4:pkt-1"].original_text.startswith("1) nieruchomości")
+    assert zab["DU/2003/1568:art-3:pkt-1"].original_text.startswith("1) zabytek - nieruchomość")
+    assert plan["DU/2003/717:art-1:ust-1"].provision_type == "PARAGRAPH"
 
 
 def test_consolidated_text_uses_the_annex_not_the_announcement(parsed):

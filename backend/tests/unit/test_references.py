@@ -131,6 +131,11 @@ def test_guard_relative_reference_opening_an_enumeration():
     assert result[0][1] is ResolutionStatus.UNRESOLVED
 
 
+def test_unit_heading_is_not_a_reference():
+    result = statuses("§ 2. Przepis art. 7 stosuje się odpowiednio.", source=f"{PB}:art-9:par-2")
+    assert [lid for lid, _ in result] == [f"{PB}:art-7"]
+
+
 def test_reference_types():
     ref = extract_references("art. 49 Kodeksu postępowania administracyjnego")[0]
     [resolved] = resolve(ref, f"{PB}:art-5", PB, CORPUS, PROVISIONS)

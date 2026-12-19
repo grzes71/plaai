@@ -88,10 +88,13 @@ class ResolvedReference:
 
 
 def _items(value: str) -> list[str]:
-    """'1, 2 i 4' -> ['1', '2', '4']; '1-3' -> ['1', '3'] (range ends)."""
+    """'1, 2 i 4' -> ['1', '2', '4']; '1-3' -> ['1', '3'] (range ends).
+
+    "0" is never a unit number; it comes from text such as "ust. 1 - 0,3" (a rate).
+    """
     out: list[str] = []
     for part in SPLIT_RE.split(re.sub(r"\blit\.\s*", "", value).strip()):
-        out.extend(p for p in RANGE_RE.split(part) if p)
+        out.extend(p for p in RANGE_RE.split(part) if p and p != "0")
     return out
 
 
@@ -325,6 +328,13 @@ def _lookup(
 
 
 HEADING_RE = re.compile(r"^(?:Art\.\s*\S+|§\s*\S+|\S{1,8}[.)])\s*")
+# "art. 383 lub art. 492 ustawy, o której mowa ...", "art. 7 ust. 1 dekretu z dnia ..."
+OTHER_ACT_AFTER_RE = re.compile(
+    r"^[\s,]*(?:(?:i|oraz|lub|albo)\s+(?:art\.|§|ust\.|pkt)[^;:]{0,40}?)?\s*"
+    r"(?:ustawy|dekretu|rozporządzenia|kodeksu|konstytucji|umowy|konwencji|dyrektywy|traktatu)\b"
+    r"(?!\s+niniejszej)",
+    re.IGNORECASE,
+)
 
 
 def resolve_unit(
@@ -340,11 +350,14 @@ def resolve_unit(
       act ("art. 86f ust. 6, art. 86g oraz art. 86h ustawy z dnia ..."), may refer to that act:
       a missing target is reported as UNRESOLVED, not TARGET_MISSING;
     - a relative reference that opens an enumerated unit ("2) pkt 6 nie stosuje się") continues
-      the parent's sentence, so its base is not known: a missing target is UNRESOLVED.
+      the parent's sentence, so its base is not known: a missing target is UNRESOLVED;
+    - a chain directly followed by a word naming an act ("art. 212 ust. 1 ustawy, o której
+      mowa", "art. 7 ust. 1 dekretu z dnia ...") refers to that act, not to this one (A-09).
     """
-    refs = extract_references(text)
     heading = HEADING_RE.match(text)
     body_start = heading.end() if heading else 0
+    # the unit's own heading ("§ 1.") is not a reference
+    refs = [r for r in extract_references(text) if r.end > body_start or r.start > 0]
     out: list[ResolvedReference] = []
     for i, ref in enumerate(refs):
         resolved = resolve(ref, source_logical_id, source_eli, corpus, provisions_by_act)
@@ -356,6 +369,8 @@ def resolve_unit(
                 guard = "may refer to the act named later in the clause"
             elif ref.relative and ref.start <= body_start:
                 guard = "relative reference opening an enumeration"
+            elif OTHER_ACT_AFTER_RE.match(text[ref.end : ref.end + 120]):
+                guard = "followed by the name of another act"
         for item in resolved:
             if guard and item.status is ResolutionStatus.TARGET_MISSING:
                 item.status = ResolutionStatus.UNRESOLVED
