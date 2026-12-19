@@ -1,4 +1,56 @@
+from app.models.issues import (
+    AnalysisArtifact,
+    AnalysisRun,
+    AnalysisStatus,
+    ChangedBy,
+    IssueStatus,
+    IssueStatusHistory,
+    LegalIssue,
+    LegalIssueAct,
+    LegalIssueEvidence,
+    LegalIssueReview,
+    LegalIssueRun,
+    QuoteStatus,
+)
 from app.models.job import Job, JobStatus
+from app.models.legal import (
+    InForce,
+    IngestionStatus,
+    LegalAct,
+    LegalActVersion,
+    LegalProvision,
+    LegalReference,
+    ParseQuality,
+    ReferenceType,
+    ResolutionStatus,
+    TextKind,
+)
 from app.models.user import User
 
-__all__ = ["Job", "JobStatus", "User"]
+__all__ = [
+    "AnalysisArtifact",
+    "AnalysisRun",
+    "AnalysisStatus",
+    "ChangedBy",
+    "IssueStatus",
+    "IssueStatusHistory",
+    "LegalIssue",
+    "LegalIssueAct",
+    "LegalIssueEvidence",
+    "LegalIssueReview",
+    "LegalIssueRun",
+    "QuoteStatus",
+    "InForce",
+    "IngestionStatus",
+    "Job",
+    "JobStatus",
+    "LegalAct",
+    "LegalActVersion",
+    "LegalProvision",
+    "LegalReference",
+    "ParseQuality",
+    "ReferenceType",
+    "ResolutionStatus",
+    "TextKind",
+    "User",
+]

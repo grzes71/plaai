@@ -1,4 +1,4 @@
-# PLAAI – manifest korpusu prawnego (propozycja, wersja 1)
+# PLAAI – manifest korpusu prawnego (wersja 2)
 #
 # Zasady (docs/SPEC.md, docs/DATA_SOURCES.md):
 # - eli_id uzupełnia się WYŁĄCZNIE po sprawdzeniu w ELI API Sejmu (https://api.sejm.gov.pl/eli).
@@ -6,48 +6,69 @@
 # - Wskazujemy akt bazowy (pierwotny). Teksty jednolite system odnajduje przez powiązania w API.
 # - priority 1 = korpus Fazy A (wzajemne odesłania i wspólne pojęcia: budownictwo, zabytki,
 #   planowanie, nieruchomości, postępowanie administracyjne, samorząd).
+# - Akty Fazy A zweryfikowane w API 2026-12-19 (ADR-0001). M2 synchronizuje tylko akty z
+#   flagą starter: true; M3 – wszystkie z enabled: true.
+# - aliases: nazwy, pod którymi inne akty odsyłają do aktu (dopasowanie odesłań, D-06).
 # - priority 2 = uzupełnienie do pełnego korpusu PoC (Faza B).
 
 corpus:
   name: "PLAAI Initial Corpus"
-  version: 1
+  version: 2
 
   acts:
     # --- Faza A (priority 1) ---
     - short_name: "Kodeks postępowania administracyjnego"
+      starter: true
       domain: "postępowanie administracyjne"
-      eli_id: null
-      enabled: false
+      eli_id: "DU/1960/168"
+      aliases:
+        - "Kodeksu postępowania administracyjnego"
+        - "Kodeks postępowania administracyjnego"
+        - "k.p.a."
+      enabled: true
       priority: 1
 
     - short_name: "Prawo budowlane"
+      starter: true
       domain: "prawo budowlane"
-      eli_id: null
-      enabled: false
+      eli_id: "DU/1994/414"
+      aliases:
+        - "Prawa budowlanego"
+        - "ustawy - Prawo budowlane"
+        - "Prawo budowlane"
+      enabled: true
       priority: 1
 
     - short_name: "Ustawa o ochronie zabytków i opiece nad zabytkami"
       domain: "ochrona zabytków i dziedzictwa"
-      eli_id: null
-      enabled: false
+      eli_id: "DU/2003/1568"
+      aliases:
+        - "ustawy o ochronie zabytków i opiece nad zabytkami"
+      enabled: true
       priority: 1
 
     - short_name: "Ustawa o planowaniu i zagospodarowaniu przestrzennym"
       domain: "prawo budowlane"
-      eli_id: null
-      enabled: false
+      eli_id: "DU/2003/717"
+      aliases:
+        - "ustawy o planowaniu i zagospodarowaniu przestrzennym"
+      enabled: true
       priority: 1
 
     - short_name: "Ustawa o gospodarce nieruchomościami"
       domain: "prawo budowlane"
-      eli_id: null
-      enabled: false
+      eli_id: "DU/1997/741"
+      aliases:
+        - "ustawy o gospodarce nieruchomościami"
+      enabled: true
       priority: 1
 
     - short_name: "Ustawa o samorządzie gminnym"
       domain: "prawo samorządowe"
-      eli_id: null
-      enabled: false
+      eli_id: "DU/1990/95"
+      aliases:
+        - "ustawy o samorządzie gminnym"
+      enabled: true
       priority: 1
 
     # --- Faza B (priority 2) ---

@@ -33,7 +33,9 @@ def test_weights_must_sum_to_one(tmp_path: Path) -> None:
 
 def test_enabled_act_requires_verified_eli(tmp_path: Path) -> None:
     def enable_unverified(data: dict) -> None:
-        data["corpus"]["acts"][0]["enabled"] = True
+        act = data["corpus"]["acts"][-1]
+        assert act["eli_id"] is None
+        act["enabled"] = True
 
     with pytest.raises(ConfigError, match="no verified eli_id"):
         load_app_config(_copy_config(tmp_path, **{"legal_corpus.yaml": enable_unverified}))

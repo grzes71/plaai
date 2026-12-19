@@ -33,9 +33,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Link href="/" className="font-semibold">
             PLAAI
           </Link>
-          <Link href="/" className="text-slate-600 hover:text-slate-900">
-            Dashboard
-          </Link>
+          {[
+            ["/", "Dashboard"],
+            ["/issues", "Problemy"],
+            ["/acts", "Akty"],
+            ["/analyses", "Analizy"],
+          ].map(([href, title]) => (
+            <Link key={href} href={href} className="text-slate-600 hover:text-slate-900">
+              {title}
+            </Link>
+          ))}
           <span className="ml-auto text-slate-500">{user.username}</span>
           <button onClick={logout} className="text-slate-600 hover:text-slate-900">
             Wyloguj

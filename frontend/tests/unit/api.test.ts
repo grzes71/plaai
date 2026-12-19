@@ -20,3 +20,12 @@ describe("parseError", () => {
     expect(error.message).toContain("502");
   });
 });
+
+describe("provision links", () => {
+  it("builds a DOM-safe anchor from a logical provision id", async () => {
+    const { provisionAnchor, provisionHref, queryString } = await import("@/lib/api");
+    expect(provisionAnchor("DU/1994/414:art-5a:ust-2")).toBe("p-DU-1994-414--art-5a--ust-2");
+    expect(provisionHref("abc", "DU/1994/414:art-5")).toBe("/acts/abc#p-DU-1994-414--art-5");
+    expect(queryString({ a: "1", b: undefined, c: "" })).toBe("?a=1");
+  });
+});
