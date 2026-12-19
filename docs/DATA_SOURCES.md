@@ -22,7 +22,7 @@ Endpointy wykorzystywane w PoC (według definicji OpenAPI, stan na 2026-12):
 | `GET /changes/acts` | Akty zmienione od podanej daty – do przyrostowej synchronizacji |
 | `GET /references`, `/statuses`, `/types` | Słowniki typów powiązań, statusów i typów aktów |
 
-Pierwsze zadanie etapu 2 to weryfikacja tych endpointów na aktach z manifestu i zapisanie wyników w [ADR-0001](ADR/0001-legal-data-source.md). Do sprawdzenia:
+Wyniki weryfikacji tych endpointów (2026-12-19) są w [ADR-0001](ADR/0001-legal-data-source.md#wyniki-weryfikacji-2026-12-19-zadanie-d-01). Sprawdzone zostały:
 
 - dla których aktów korpusu `textHTML` ma wartość `true`;
 - jakie typy plików występują w `texts` i czy wśród nich są teksty ujednolicone;
@@ -45,7 +45,7 @@ Wersję aktu (`LegalActVersion`) stanowi jeden konkretny tekst pobrany ze źród
 
 Zasady:
 
-1. Analiza z datą `legal_as_of` używa najnowszego tekstu jednolitego obowiązującego w tej dacie, a gdy go nie ma, tekstu pierwotnego.
+1. Analiza z datą `legal_as_of` używa najnowszego tekstu jednolitego z treścią HTML ogłoszonego nie później niż ta data, a gdy go nie ma, tekstu pierwotnego. Nowsze teksty jednolite bez HTML są pomijane i oznaczają analizę jako częściową (ADR-0003, uzupełnienie).
 2. Jeżeli po wybranym tekście jednolitym weszły w życie nowelizacje (z `references`), analiza dotycząca tego aktu jest oznaczana jako częściowa (`partial = true`), a problemy z niej nie mogą otrzymać statusu CONFIRMED bez sprawdzenia nowelizacji.
 3. PoC nie odtwarza samodzielnie brzmienia aktu na dowolną datę przez nakładanie nowelizacji. To rozszerzenie po PoC.
 4. Każda wersja ma `valid_from` i `valid_until` wyznaczone z metadanych źródła. Brak daty jest zapisywany jako `NULL`, nie zgadywany.
@@ -180,6 +180,10 @@ Zasady:
 4. Numer jednostki nie jest używany ponownie dla innej treści w obrębie jednego aktu (zasada techniki prawodawczej). Jeżeli parser wykryje taki przypadek, raportuje ostrzeżenie.
 5. Jednostki systematyzujące mają własne identyfikatory (`DU/1997/553:rozdz-XX`), ale nie są częścią ścieżki przepisów.
 6. Normalizacja numeracji: małe litery, bez spacji i kropek, cyfry rzymskie bez zmian (`art-5a`, `rozdz-iia`).
+7. Numer z indeksem górnym (art. 5¹, w HTML `data-id="arti_5_1"`) ma segment `art-5_1`. Jednostki systematyzujące mają identyfikator złożony z nadrzędnych jednostek systematyzujących (`DU/1960/168:dzial-ii:rozdz-2`), bo numeracja rozdziałów powtarza się w działach.
+8. Załączniki: `DU/1994/414:zal-1`. Jeżeli źródło zawiera dwie jednostki o tym samym numerze (np. uchylona i nowa lit. c), druga dostaje przyrostek `~2` i parser raportuje ostrzeżenie.
+
+Implementacja: `backend/app/services/parser.py` (parser oparty na znacznikach `div.unit` z HTML ELI API, zob. ADR-0001). `original_text` jednostki to jej własny tekst: nagłówek i treść poza jednostkami podrzędnymi, bez przypisów. Tekst po jednostkach podrzędnych (część wspólna wyliczenia) należy do jednostki nadrzędnej.
 
 ### Zachowanie oryginalnego tekstu
 

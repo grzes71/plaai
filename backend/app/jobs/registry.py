@@ -30,3 +30,7 @@ def registered_types() -> list[str]:
 def noop(payload: dict[str, Any]) -> dict[str, Any]:
     """Diagnostic job: echoes its payload. Used to check that the worker runs."""
     return {"echo": payload}
+
+
+# Domain job handlers register themselves on import.
+from app.jobs import analysis, corpus  # noqa: E402, F401

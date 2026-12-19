@@ -16,15 +16,17 @@ dependencies = [
     "itsdangerous==2.2.0",
     "pyyaml==6.0.5",
     "structlog==26.1.0",
+    "httpx2==2.18.1",
+    "lxml==6.2.1",
 ]
 
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
-    "httpx2==2.18.1",
     "ruff==0.17.7",
     "mypy==2.5.0",
     "types-pyyaml==6.0.12.20261217",
+    "lxml-stubs>=0.5.1",
 ]
 
 [tool.uv]

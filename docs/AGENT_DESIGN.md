@@ -136,6 +136,8 @@ Zadania:
 
 Nie każde odesłanie do uchylonego przepisu oznacza błąd.
 
+Reguły deterministyczne (M2, `backend/app/services/references.py` i `analysis.py`): kandydatem BROKEN_REFERENCE jest odesłanie ze statusem `TARGET_MISSING` lub `TARGET_REPEALED` z nieuchylonej jednostki analizowanej wersji. Dla precyzji odesłanie nie jest zgłaszane, gdy: wskazuje akt spoza korpusu; odsyła do aktu wskazanego wcześniej („tej ustawy”); po łańcuchu bez nazwy aktu w tym samym zdaniu pada nazwa innego aktu; odesłanie względne otwiera wyliczenie („2) pkt 6 nie stosuje się”); cel jest niejednoznaczny. `fingerprint` problemu BROKEN_REFERENCE obejmuje identyfikator przepisu źródłowego i identyfikator celu odesłania (także nieistniejącego), bo jeden przepis może zawierać kilka błędnych odesłań.
+
 Agent musi uwzględniać przepisy przejściowe, przepisy zastępujące i reguły intertemporalne.
 
 Wybór kandydatów (bez LLM):

@@ -20,6 +20,17 @@ Specyfikacja 1.0 wymagała rozróżnienia tekstu pierwotnego, jednolitego, ujedn
 - Akty często nowelizowane, bez świeżego tekstu jednolitego, będą miały wyniki częściowe.
 - Jeżeli weryfikacja API (ADR-0001) pokaże dostępność tekstów ujednoliconych, można je przyjąć jako podstawę analizy w osobnym ADR.
 
+## Uzupełnienie po weryfikacji API (2026-12-19)
+
+Weryfikacja ELI API (ADR-0001) pokazała, że najnowsze teksty jednolite często są dostępne tylko w PDF. Doprecyzowanie zasady wyboru:
+
+- Podstawą analizy jest najnowszy tekst jednolity **z treścią HTML**, ogłoszony nie później niż `legal_as_of`.
+- Nowsze teksty jednolite bez HTML są pomijane i zapisywane przy akcie (`version_selection.skipped_without_html`). Ich istnienie oznacza, że po wybranym tekście były nowelizacje, więc analiza aktu jest częściowa (`partial = true`).
+- Nowelizacje wskazane przez źródło po wybranym tekście (`Nowelizacje po tekście jednolitym`) również oznaczają analizę jako częściową.
+- Tekst pierwotny jest zawsze pobierany i przechowywany, ale nie jest podstawą analizy, gdy istnieje tekst jednolity z HTML.
+
+Na 2026-12-19 wszystkie 6 aktów Fazy A ma wyniki częściowe (tekst z 2024 r.). Ustalenie aktualnego brzmienia wymaga parsera PDF albo nakładania nowelizacji, czyli rozszerzenia po PoC.
+
 ## Rozważane alternatywy
 
 - Samodzielne nakładanie nowelizacji: bardzo trudne i podatne na błędy, poza zakresem PoC.
