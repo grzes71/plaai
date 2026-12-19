@@ -47,7 +47,7 @@ def migrated_database() -> Iterator[None]:
 def clean_tables() -> Iterator[None]:
     yield
     with get_engine().begin() as conn:
-        conn.execute(text("TRUNCATE job, app_user"))
+        conn.execute(text("TRUNCATE job, app_user, legal_act CASCADE"))
     get_login_rate_limiter.cache_clear()
 
 

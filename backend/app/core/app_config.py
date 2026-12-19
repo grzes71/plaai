@@ -16,6 +16,7 @@ class CorpusAct(BaseModel):
     domain: str | None = None
     eli_id: str | None = None
     enabled: bool = False
+    starter: bool = False  # M2 thin slice: synced by default (docs/IMPLEMENTATION_PLAN.md)
     priority: int = Field(ge=1)
 
     @model_validator(mode="after")

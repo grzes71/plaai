@@ -4,7 +4,7 @@ COMPOSE := docker compose
 TEST_DB_CONTAINER := plaai-testdb
 TEST_DATABASE_URL := postgresql+psycopg://plaai:plaai@localhost:5433/plaai_test
 
-.PHONY: help up down logs ps migrate user test test-backend test-frontend test-e2e lint testdb api-types
+.PHONY: help up down logs ps migrate user sync test test-backend test-live test-frontend test-e2e lint testdb api-types eli-fixtures
 
 help: ## Show available targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -27,6 +27,9 @@ migrate: ## Apply database migrations
 user: ## Create the single user account
 	$(COMPOSE) exec backend python scripts/create_user.py
 
+sync: ## Queue corpus synchronisation from the Sejm ELI API (M2 starter acts)
+	$(COMPOSE) exec backend python -c "from app.db.session import get_sessionmaker; from app.jobs import queue; s = get_sessionmaker()(); print(queue.enqueue(s, 'sync_corpus', {'scope': 'starter'}).id)"
+
 testdb: ## Start a throwaway PostgreSQL + pgvector for backend tests (port 5433)
 	@docker inspect $(TEST_DB_CONTAINER) >/dev/null 2>&1 || \
 		docker run -d --name $(TEST_DB_CONTAINER) -e POSTGRES_USER=plaai -e POSTGRES_PASSWORD=plaai \
@@ -35,6 +38,12 @@ testdb: ## Start a throwaway PostgreSQL + pgvector for backend tests (port 5433)
 
 test-backend: testdb ## Run backend tests
 	cd backend && TEST_DATABASE_URL=$(TEST_DATABASE_URL) uv run pytest
+
+test-live: ## Contract test against the real Sejm ELI API (needs network access to api.sejm.gov.pl)
+	cd backend && PLAAI_LIVE_TESTS=1 TEST_DATABASE_URL=$(TEST_DATABASE_URL) uv run pytest tests/live
+
+eli-fixtures: ## Re-record Sejm ELI API responses used by tests (needs api.sejm.gov.pl)
+	cd backend && uv run python scripts/record_eli_fixtures.py
 
 test-frontend: ## Run frontend unit tests
 	cd frontend && npm test
