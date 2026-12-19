@@ -8,7 +8,7 @@ test("anonymous user is redirected to login", async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/);
 });
 
-test("login shows the empty dashboard, logout returns to login", async ({ page }) => {
+test("login shows the dashboard, logout returns to login", async ({ page }) => {
   test.skip(!password, "PLAAI_E2E_PASSWORD is not set");
 
   await page.goto("/login");
@@ -16,7 +16,9 @@ test("login shows the empty dashboard, logout returns to login", async ({ page }
   await page.getByLabel("Hasło").fill(password);
   await page.getByRole("button", { name: "Zaloguj" }).click();
 
-  await expect(page.getByText("Brak analiz")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "TOP 10 potencjalnych problemów legislacyjnych" }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Wyloguj" }).click();
   await expect(page).toHaveURL(/\/login$/);

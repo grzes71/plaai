@@ -180,6 +180,10 @@ Zasady:
 4. Numer jednostki nie jest używany ponownie dla innej treści w obrębie jednego aktu (zasada techniki prawodawczej). Jeżeli parser wykryje taki przypadek, raportuje ostrzeżenie.
 5. Jednostki systematyzujące mają własne identyfikatory (`DU/1997/553:rozdz-XX`), ale nie są częścią ścieżki przepisów.
 6. Normalizacja numeracji: małe litery, bez spacji i kropek, cyfry rzymskie bez zmian (`art-5a`, `rozdz-iia`).
+7. Numer z indeksem górnym (art. 5¹, w HTML `data-id="arti_5_1"`) ma segment `art-5_1`. Jednostki systematyzujące mają identyfikator złożony z nadrzędnych jednostek systematyzujących (`DU/1960/168:dzial-ii:rozdz-2`), bo numeracja rozdziałów powtarza się w działach.
+8. Załączniki: `DU/1994/414:zal-1`. Jeżeli źródło zawiera dwie jednostki o tym samym numerze (np. uchylona i nowa lit. c), druga dostaje przyrostek `~2` i parser raportuje ostrzeżenie.
+
+Implementacja: `backend/app/services/parser.py` (parser oparty na znacznikach `div.unit` z HTML ELI API, zob. ADR-0001). `original_text` jednostki to jej własny tekst: nagłówek i treść poza jednostkami podrzędnymi, bez przypisów. Tekst po jednostkach podrzędnych (część wspólna wyliczenia) należy do jednostki nadrzędnej.
 
 ### Zachowanie oryginalnego tekstu
 

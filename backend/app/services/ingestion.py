@@ -30,6 +30,7 @@ from app.models.legal import (
     LegalActVersion,
     TextKind,
 )
+from app.services.provisions import needs_parsing, store_parse
 
 log = get_logger("ingestion")
 
@@ -110,6 +111,7 @@ class SyncResult:
     act_id: str
     created_versions: list[str] = field(default_factory=list)
     unchanged_versions: list[str] = field(default_factory=list)
+    parsed_versions: list[dict[str, str]] = field(default_factory=list)
     selection: dict[str, Any] = field(default_factory=dict)
 
 
@@ -204,14 +206,29 @@ async def sync_act(
     result = SyncResult(eli=meta.eli, act_id=str(act.id))
 
     original = await provider.get_act_text(meta.eli)
-    store_version(session, act, original, TextKind.ORIGINAL, meta, result)
+    stored = [store_version(session, act, original, TextKind.ORIGINAL, meta, result)]
 
-    selection = select_consolidated(await provider.get_act_versions(meta.eli), legal_as_of)
+    versions = await provider.get_act_versions(meta.eli)
+    selection = select_consolidated(versions, legal_as_of)
     if selection.consolidated is not None:
         text = await provider.get_act_text(meta.eli, version=selection.consolidated.eli)
-        store_version(session, act, text, TextKind.CONSOLIDATED, selection.consolidated, result)
+        stored.append(
+            store_version(session, act, text, TextKind.CONSOLIDATED, selection.consolidated, result)
+        )
+    for version in stored:
+        if needs_parsing(version):
+            struct = await provider.get_act_struct(version.source_eli)
+            parsed = store_parse(session, version, meta.eli, struct)
+            result.parsed_versions.append(
+                {"version": version.version_identifier, "quality": parsed.quality}
+            )
     result.selection = selection.as_json() | {"legal_as_of": legal_as_of.isoformat()}
-    act.source_metadata = {"raw": meta.raw, "version_selection": result.selection}
+    act.source_metadata = {
+        "raw": meta.raw,
+        "version_selection": result.selection,
+        # consolidated text ELI -> base act ELI, used to resolve links in other acts' HTML
+        "consolidated_elis": [v.eli for v in versions],
+    }
     session.commit()
     log.info(
         "ingestion.act_synced",

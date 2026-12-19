@@ -1,6 +1,44 @@
 import type { components } from "./api-schema";
 
-export type UserOut = components["schemas"]["UserOut"];
+type Schemas = components["schemas"];
+export type UserOut = Schemas["UserOut"];
+export type ActOut = Schemas["ActOut"];
+export type AnalysisOut = Schemas["AnalysisOut"];
+export type IssueOut = Schemas["IssueOut"];
+export type IssueDetailOut = Schemas["IssueDetailOut"];
+export type EvidenceOut = Schemas["EvidenceOut"];
+export type ReviewOut = Schemas["ReviewOut"];
+export type HistoryOut = Schemas["HistoryOut"];
+export type ProvisionOut = Schemas["ProvisionOut"];
+export type StructureOut = Schemas["StructureOut"];
+export type SummaryOut = Schemas["SummaryOut"];
+export type TopIssuesOut = Schemas["TopIssuesOut"];
+export type JobOut = Schemas["JobOut"];
+export type Page<T> = { items: T[]; page: number; page_size: number; total: number };
+
+export type IssueFilters = {
+  issue_type?: string;
+  status?: string;
+  priority_class?: string;
+  act_id?: string;
+  page?: number;
+};
+
+export function queryString(params: Record<string, string | number | undefined>): string {
+  const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== "");
+  return entries.length
+    ? "?" + new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
+    : "";
+}
+
+/** DOM id of a provision in the act view, e.g. DU/1994/414:art-5 -> p-DU-1994-414--art-5 */
+export function provisionAnchor(logicalId: string): string {
+  return "p-" + logicalId.replaceAll("/", "-").replaceAll(":", "--");
+}
+
+export function provisionHref(actId: string, logicalId: string): string {
+  return `/acts/${actId}#${provisionAnchor(logicalId)}`;
+}
 
 export type ApiErrorBody = {
   error: { code: string; message: string; details?: Record<string, unknown> };
@@ -48,4 +86,32 @@ export const api = {
     }),
   logout: () => request<void>("/api/v1/auth/logout", { method: "POST" }),
   me: () => request<UserOut>("/api/v1/auth/me"),
+  summary: () => request<SummaryOut>("/api/v1/dashboard/summary"),
+  topIssues: () => request<TopIssuesOut>("/api/v1/dashboard/top-issues"),
+  issues: (filters: IssueFilters = {}) =>
+    request<Page<IssueOut>>("/api/v1/issues" + queryString({ page_size: 50, ...filters })),
+  issue: (id: string) => request<IssueDetailOut>(`/api/v1/issues/${id}`),
+  evidence: (id: string) => request<EvidenceOut[]>(`/api/v1/issues/${id}/evidence`),
+  reviews: (id: string) => request<ReviewOut[]>(`/api/v1/issues/${id}/reviews`),
+  history: (id: string) => request<HistoryOut[]>(`/api/v1/issues/${id}/history`),
+  setIssueStatus: (id: string, status: string, reason: string) =>
+    request<IssueDetailOut>(`/api/v1/issues/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status, reason }),
+    }),
+  acts: () => request<Page<ActOut>>("/api/v1/acts?page_size=100"),
+  actStructure: (id: string) => request<StructureOut>(`/api/v1/acts/${id}/structure`),
+  syncActs: () =>
+    request<{ job_id: string; status: string }>("/api/v1/acts/sync", {
+      method: "POST",
+      body: JSON.stringify({ scope: "starter" }),
+    }),
+  analyses: () => request<Page<AnalysisOut>>("/api/v1/analyses?page_size=50"),
+  analysis: (id: string) => request<AnalysisOut>(`/api/v1/analyses/${id}`),
+  startAnalysis: () =>
+    request<{ analysis_id: string; job_id: string; status: string }>("/api/v1/analyses", {
+      method: "POST",
+      body: JSON.stringify({ analysis_type: "BROKEN_REFERENCE" }),
+    }),
+  jobs: () => request<Page<JobOut>>("/api/v1/jobs?page_size=20"),
 };

@@ -17,6 +17,8 @@ class CorpusAct(BaseModel):
     eli_id: str | None = None
     enabled: bool = False
     starter: bool = False  # M2 thin slice: synced by default (docs/IMPLEMENTATION_PLAN.md)
+    # names other acts use for this one, e.g. "Kodeksu postępowania administracyjnego"
+    aliases: list[str] = Field(default_factory=list)
     priority: int = Field(ge=1)
 
     @model_validator(mode="after")
@@ -91,9 +93,29 @@ class Thresholds(BaseModel):
     review_priority: float = Field(ge=0, le=100)
 
 
+class ConfidenceConfig(BaseModel):
+    base: dict[str, float]
+    adj_self_assessed: dict[str, float]
+    adj_rule_based: float
+    adj_parse_degraded: float
+    adj_partial: float
+
+
+class RuleScores(BaseModel):
+    legal_impact: float = Field(ge=0, le=10)
+    scope: float = Field(ge=0, le=10)
+    rights: float = Field(ge=0, le=10)
+    ambiguity: float = Field(ge=0, le=10)
+    likelihood: float = Field(ge=0, le=10)
+    urgency: float = Field(ge=0, le=10)
+    rationale: str = ""
+
+
 class ScoringConfig(BaseModel):
     weights: ScoringWeights
     thresholds: Thresholds
+    confidence: ConfidenceConfig
+    rule_scores: dict[str, RuleScores] = Field(default_factory=dict)
 
 
 class AppConfig(BaseModel):

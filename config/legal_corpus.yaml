@@ -8,6 +8,7 @@
 #   planowanie, nieruchomości, postępowanie administracyjne, samorząd).
 # - Akty Fazy A zweryfikowane w API 2026-12-19 (ADR-0001). M2 synchronizuje tylko akty z
 #   flagą starter: true; M3 – wszystkie z enabled: true.
+# - aliases: nazwy, pod którymi inne akty odsyłają do aktu (dopasowanie odesłań, D-06).
 # - priority 2 = uzupełnienie do pełnego korpusu PoC (Faza B).
 
 corpus:
@@ -20,6 +21,10 @@ corpus:
       starter: true
       domain: "postępowanie administracyjne"
       eli_id: "DU/1960/168"
+      aliases:
+        - "Kodeksu postępowania administracyjnego"
+        - "Kodeks postępowania administracyjnego"
+        - "k.p.a."
       enabled: true
       priority: 1
 
@@ -27,30 +32,42 @@ corpus:
       starter: true
       domain: "prawo budowlane"
       eli_id: "DU/1994/414"
+      aliases:
+        - "Prawa budowlanego"
+        - "ustawy - Prawo budowlane"
+        - "Prawo budowlane"
       enabled: true
       priority: 1
 
     - short_name: "Ustawa o ochronie zabytków i opiece nad zabytkami"
       domain: "ochrona zabytków i dziedzictwa"
       eli_id: "DU/2003/1568"
+      aliases:
+        - "ustawy o ochronie zabytków i opiece nad zabytkami"
       enabled: true
       priority: 1
 
     - short_name: "Ustawa o planowaniu i zagospodarowaniu przestrzennym"
       domain: "prawo budowlane"
       eli_id: "DU/2003/717"
+      aliases:
+        - "ustawy o planowaniu i zagospodarowaniu przestrzennym"
       enabled: true
       priority: 1
 
     - short_name: "Ustawa o gospodarce nieruchomościami"
       domain: "prawo budowlane"
       eli_id: "DU/1997/741"
+      aliases:
+        - "ustawy o gospodarce nieruchomościami"
       enabled: true
       priority: 1
 
     - short_name: "Ustawa o samorządzie gminnym"
       domain: "prawo samorządowe"
       eli_id: "DU/1990/95"
+      aliases:
+        - "ustawy o samorządzie gminnym"
       enabled: true
       priority: 1
 

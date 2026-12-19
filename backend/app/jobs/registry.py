@@ -33,4 +33,4 @@ def noop(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 # Domain job handlers register themselves on import.
-from app.jobs import corpus  # noqa: E402, F401
+from app.jobs import analysis, corpus  # noqa: E402, F401

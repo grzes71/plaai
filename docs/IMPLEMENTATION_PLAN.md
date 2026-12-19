@@ -210,6 +210,8 @@ Kryteria akceptacji:
 
 **Koniec M2:** wdrożenie na VPS i przegląd przez właściciela. Problemy z reguł trafiają do sekcji „Wymaga weryfikacji”, bo nie przeszły jeszcze Reviewera.
 
+Stan realizacji (2026-12-19): D-01..D-09 zrealizowane. Uwaga: stałe oceny reguł (`config/scoring.yaml`, `rule_scores`) dają Priority Score 44, poniżej progu sekcji „Wymaga weryfikacji” (70). Zamiast zawyżać oceny, dashboard ma dodatkową sekcję „Wykryte, czekające na ocenę” z problemami o statusie NEEDS_HUMAN_REVIEW. Na tekstach z 2024 r. reguły zgłaszają 3 kandydatów w Prawie budowlanym i 0 w KPA.
+
 ---
 
 ## M3. Pełna Faza A (z LLM)

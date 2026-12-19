@@ -164,6 +164,235 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/acts/{act_id}/provisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Provisions */
+        get: operations["list_provisions_api_v1_acts__act_id__provisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/acts/{act_id}/structure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Act Structure
+         * @description All provisions of the analysed (or given) version with their references, for the act view.
+         */
+        get: operations["act_structure_api_v1_acts__act_id__structure_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analyses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Analyses */
+        get: operations["list_analyses_api_v1_analyses_get"];
+        put?: never;
+        /**
+         * Create Analysis
+         * @description Queue an analysis. M2: BROKEN_REFERENCE by deterministic rules, no AI cost.
+         */
+        post: operations["create_analysis_api_v1_analyses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analyses/{analysis_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Analysis */
+        get: operations["get_analysis_api_v1_analyses__analysis_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analyses/{analysis_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Analysis */
+        post: operations["retry_analysis_api_v1_analyses__analysis_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Issues */
+        get: operations["list_issues_api_v1_issues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/top": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Top Issues */
+        get: operations["top_issues_api_v1_issues_top_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Issue */
+        get: operations["get_issue_api_v1_issues__issue_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Issue */
+        patch: operations["patch_issue_api_v1_issues__issue_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issue Evidence */
+        get: operations["issue_evidence_api_v1_issues__issue_id__evidence_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issue Reviews */
+        get: operations["issue_reviews_api_v1_issues__issue_id__reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issue History */
+        get: operations["issue_history_api_v1_issues__issue_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/top-issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Top Issues */
+        get: operations["top_issues_api_v1_dashboard_top_issues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summary */
+        get: operations["summary_api_v1_dashboard_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -231,6 +460,18 @@ export interface components {
              */
             updated_at: string;
         };
+        /** ActRef */
+        ActRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Eli Identifier */
+            eli_identifier: string;
+            /** Short Title */
+            short_title: string | null;
+        };
         /** ActVersionOut */
         ActVersionOut: {
             /**
@@ -263,10 +504,139 @@ export interface components {
              */
             fetched_at: string;
         };
+        /** AnalysisAccepted */
+        AnalysisAccepted: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            status: components["schemas"]["JobStatus"];
+            /**
+             * Estimated Cost Usd
+             * @default 0
+             */
+            estimated_cost_usd: number;
+            /**
+             * Analysis Id
+             * Format: uuid
+             */
+            analysis_id: string;
+        };
+        /** AnalysisCreate */
+        AnalysisCreate: {
+            /**
+             * Analysis Type
+             * @default BROKEN_REFERENCE
+             * @constant
+             */
+            analysis_type: "BROKEN_REFERENCE";
+            /** Legal As Of */
+            legal_as_of?: string | null;
+        };
+        /** AnalysisOut */
+        AnalysisOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Analysis Type */
+            analysis_type: string;
+            status: components["schemas"]["AnalysisStatus"];
+            /** Job Id */
+            job_id: string | null;
+            /** Legal As Of */
+            legal_as_of: string | null;
+            /** Workflow Version */
+            workflow_version: string | null;
+            /** Parser Version */
+            parser_version: string | null;
+            /** Corpus Version */
+            corpus_version: string | null;
+            /** Model Name */
+            model_name: string | null;
+            /** Estimated Cost */
+            estimated_cost: number;
+            /** Stats */
+            stats: {
+                [key: string]: unknown;
+            };
+            /** Error Message */
+            error_message: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * AnalysisStatus
+         * @enum {string}
+         */
+        AnalysisStatus: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "STOPPED_BUDGET";
+        /**
+         * ChangedBy
+         * @enum {string}
+         */
+        ChangedBy: "USER" | "REVIEWER" | "SYSTEM";
+        /** EvidenceOut */
+        EvidenceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Role */
+            role: string;
+            /** Evidence Type */
+            evidence_type: string;
+            /** Logical Provision Id */
+            logical_provision_id: string;
+            /** Legal Provision Id */
+            legal_provision_id: string | null;
+            /** Legal Act Version Id */
+            legal_act_version_id: string | null;
+            /** Act Id */
+            act_id?: string | null;
+            /** Version Identifier */
+            version_identifier?: string | null;
+            /** Version Valid From */
+            version_valid_from?: string | null;
+            /** Quoted Text */
+            quoted_text: string;
+            quote_status: components["schemas"]["QuoteStatus"];
+            /** Explanation */
+            explanation: string;
+            /** Source Url */
+            source_url: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HistoryOut */
+        HistoryOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            old_status: components["schemas"]["IssueStatus"] | null;
+            new_status: components["schemas"]["IssueStatus"];
+            /** Change Reason */
+            change_reason: string;
+            changed_by: components["schemas"]["ChangedBy"];
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
         };
         /**
          * InForce
@@ -278,6 +648,123 @@ export interface components {
          * @enum {string}
          */
         IngestionStatus: "FETCHED" | "PARSED" | "NO_HTML_TEXT" | "FAILED";
+        /** IssueDetailOut */
+        IssueDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Issue Type */
+            issue_type: string;
+            status: components["schemas"]["IssueStatus"];
+            /** Priority Score */
+            priority_score: number;
+            /** Priority Class */
+            priority_class: string;
+            /** Confidence Score */
+            confidence_score: number;
+            /** Is Partial */
+            is_partial: boolean;
+            /** Legal As Of */
+            legal_as_of: string | null;
+            /**
+             * First Detected At
+             * Format: date-time
+             */
+            first_detected_at: string;
+            /**
+             * Last Detected At
+             * Format: date-time
+             */
+            last_detected_at: string;
+            /**
+             * Acts
+             * @default []
+             */
+            acts: components["schemas"]["ActRef"][];
+            /** Legal Impact Score */
+            legal_impact_score: number;
+            /** Scope Score */
+            scope_score: number;
+            /** Rights Score */
+            rights_score: number;
+            /** Ambiguity Score */
+            ambiguity_score: number;
+            /** Likelihood Score */
+            likelihood_score: number;
+            /** Urgency Score */
+            urgency_score: number;
+            /** Score Rationales */
+            score_rationales: {
+                [key: string]: unknown;
+            };
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+            /** Reviewer Summary */
+            reviewer_summary: string | null;
+            /** Proposed Solution */
+            proposed_solution: string | null;
+            /** Status Set By User */
+            status_set_by_user: boolean;
+        };
+        /** IssueOut */
+        IssueOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Issue Type */
+            issue_type: string;
+            status: components["schemas"]["IssueStatus"];
+            /** Priority Score */
+            priority_score: number;
+            /** Priority Class */
+            priority_class: string;
+            /** Confidence Score */
+            confidence_score: number;
+            /** Is Partial */
+            is_partial: boolean;
+            /** Legal As Of */
+            legal_as_of: string | null;
+            /**
+             * First Detected At
+             * Format: date-time
+             */
+            first_detected_at: string;
+            /**
+             * Last Detected At
+             * Format: date-time
+             */
+            last_detected_at: string;
+            /**
+             * Acts
+             * @default []
+             */
+            acts: components["schemas"]["ActRef"][];
+        };
+        /** IssuePatch */
+        IssuePatch: {
+            status: components["schemas"]["IssueStatus"];
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * IssueStatus
+         * @enum {string}
+         */
+        IssueStatus: "NEW" | "UNDER_REVIEW" | "CONFIRMED" | "LIKELY" | "NEEDS_HUMAN_REVIEW" | "REJECTED" | "RESOLVED" | "STALE";
         /** JobAccepted */
         JobAccepted: {
             /**
@@ -363,10 +850,43 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[AnalysisOut] */
+        Page_AnalysisOut_: {
+            /** Items */
+            items: components["schemas"]["AnalysisOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[IssueOut] */
+        Page_IssueOut_: {
+            /** Items */
+            items: components["schemas"]["IssueOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
         /** Page[JobOut] */
         Page_JobOut_: {
             /** Items */
             items: components["schemas"]["JobOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** Page[ProvisionOut] */
+        Page_ProvisionOut_: {
+            /** Items */
+            items: components["schemas"]["ProvisionOut"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -379,6 +899,117 @@ export interface components {
          * @enum {string}
          */
         ParseQuality: "OK" | "DEGRADED" | "FAILED";
+        /** ProvisionOut */
+        ProvisionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Logical Provision Id */
+            logical_provision_id: string;
+            /** Parent Id */
+            parent_id: string | null;
+            /** Provision Type */
+            provision_type: string;
+            /** Number */
+            number: string | null;
+            /** Ordinal */
+            ordinal: number;
+            /** Original Text */
+            original_text: string;
+            /** Is Repealed */
+            is_repealed: boolean;
+            /**
+             * References
+             * @default []
+             */
+            references: components["schemas"]["ReferenceOut"][];
+        };
+        /**
+         * QuoteStatus
+         * @enum {string}
+         */
+        QuoteStatus: "VERIFIED" | "NOT_FOUND";
+        /** ReferenceOut */
+        ReferenceOut: {
+            /** Reference Text */
+            reference_text: string;
+            /** Target Logical Id */
+            target_logical_id: string | null;
+            /** Target Act Id */
+            target_act_id: string | null;
+            reference_type: components["schemas"]["ReferenceType"];
+            resolution_status: components["schemas"]["ResolutionStatus"];
+        };
+        /**
+         * ReferenceType
+         * @enum {string}
+         */
+        ReferenceType: "INTERNAL" | "EXTERNAL" | "DYNAMIC" | "STATIC" | "BLANKET" | "DELEGATION";
+        /**
+         * ResolutionStatus
+         * @enum {string}
+         */
+        ResolutionStatus: "RESOLVED" | "TARGET_MISSING" | "TARGET_REPEALED" | "ACT_OUTSIDE_CORPUS" | "UNRESOLVED";
+        /** ReviewOut */
+        ReviewOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Review Type */
+            review_type: string;
+            /** Conclusion */
+            conclusion: string;
+            /** Reasoning */
+            reasoning: string;
+            /** Supporting Arguments */
+            supporting_arguments: string[];
+            /** Opposing Arguments */
+            opposing_arguments: string[];
+            /** Model Name */
+            model_name: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** StructureOut */
+        StructureOut: {
+            act: components["schemas"]["ActOut"];
+            version: components["schemas"]["ActVersionOut"] | null;
+            /** Parse Report */
+            parse_report: {
+                [key: string]: unknown;
+            } | null;
+            /** Provisions */
+            provisions: components["schemas"]["ProvisionOut"][];
+        };
+        /** SummaryOut */
+        SummaryOut: {
+            /** Acts */
+            acts: number;
+            /** Issues Total */
+            issues_total: number;
+            /** Issues Active */
+            issues_active: number;
+            /** By Status */
+            by_status: {
+                [key: string]: number;
+            };
+            /** By Type */
+            by_type: {
+                [key: string]: number;
+            };
+            /** By Priority */
+            by_priority: {
+                [key: string]: number;
+            };
+            last_analysis: components["schemas"]["AnalysisOut"] | null;
+        };
         /** SyncRequest */
         SyncRequest: {
             /**
@@ -395,6 +1026,17 @@ export interface components {
          * @enum {string}
          */
         TextKind: "ORIGINAL" | "CONSOLIDATED" | "UNIFIED";
+        /** TopIssuesOut */
+        TopIssuesOut: {
+            /** Top10 */
+            top10: components["schemas"]["IssueOut"][];
+            /** Needs Review */
+            needs_review: components["schemas"]["IssueOut"][];
+            /** Review Priority Threshold */
+            review_priority_threshold: number;
+            /** Top10 Confidence Threshold */
+            top10_confidence_threshold: number;
+        };
         /** UserOut */
         UserOut: {
             /** Username */
@@ -712,6 +1354,456 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_provisions_api_v1_acts__act_id__provisions_get: {
+        parameters: {
+            query?: {
+                version_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                act_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ProvisionOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    act_structure_api_v1_acts__act_id__structure_get: {
+        parameters: {
+            query?: {
+                version_id?: string | null;
+            };
+            header?: never;
+            path: {
+                act_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StructureOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_analyses_api_v1_analyses_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AnalysisOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_analysis_api_v1_analyses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalysisCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_analysis_api_v1_analyses__analysis_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_analysis_api_v1_analyses__analysis_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_issues_api_v1_issues_get: {
+        parameters: {
+            query?: {
+                issue_type?: string | null;
+                status?: components["schemas"]["IssueStatus"][] | null;
+                priority_class?: string | null;
+                act_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_IssueOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    top_issues_api_v1_issues_top_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueOut"][];
+                };
+            };
+        };
+    };
+    get_issue_api_v1_issues__issue_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_issue_api_v1_issues__issue_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssuePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_evidence_api_v1_issues__issue_id__evidence_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_reviews_api_v1_issues__issue_id__reviews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_history_api_v1_issues__issue_id__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    top_issues_api_v1_dashboard_top_issues_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopIssuesOut"];
+                };
+            };
+        };
+    };
+    summary_api_v1_dashboard_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOut"];
                 };
             };
         };

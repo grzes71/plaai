@@ -16,10 +16,15 @@ from app.models.legal import (
     IngestionStatus,
     LegalAct,
     LegalActVersion,
+    LegalProvision,
+    LegalReference,
     ParseQuality,
+    ReferenceType,
+    ResolutionStatus,
     TextKind,
 )
 from app.schemas.common import Page, PageParams
+from app.services.analysis import analysed_version
 
 router = APIRouter(prefix="/acts", tags=["acts"])
 
@@ -133,3 +138,118 @@ def list_versions(act_id: uuid.UUID, _: CurrentUser, db: DbSession) -> list[ActV
         .order_by(LegalActVersion.created_at)
     ).scalars()
     return [ActVersionOut.model_validate(r) for r in rows]
+
+
+class ReferenceOut(BaseModel):
+    reference_text: str
+    target_logical_id: str | None
+    target_act_id: uuid.UUID | None
+    reference_type: ReferenceType
+    resolution_status: ResolutionStatus
+
+
+class ProvisionOut(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id: uuid.UUID
+    logical_provision_id: str
+    parent_id: uuid.UUID | None
+    provision_type: str
+    number: str | None
+    ordinal: int
+    original_text: str
+    is_repealed: bool
+    references: list[ReferenceOut] = []
+
+
+class StructureOut(BaseModel):
+    act: ActOut
+    version: ActVersionOut | None
+    parse_report: dict[str, Any] | None
+    provisions: list[ProvisionOut]
+
+
+def _version_for(
+    db: DbSession, act: LegalAct, version_id: uuid.UUID | None
+) -> LegalActVersion | None:
+    if version_id is not None:
+        version = db.get(LegalActVersion, version_id)
+        if version is None or version.legal_act_id != act.id:
+            raise AppError(404, ErrorCode.NOT_FOUND, "Nie znaleziono wersji aktu")
+        return version
+    return analysed_version(db, act)
+
+
+def _provisions(
+    db: DbSession, version: LegalActVersion, offset: int = 0, limit: int | None = None
+) -> list[ProvisionOut]:
+    query = (
+        select(LegalProvision)
+        .where(LegalProvision.legal_act_version_id == version.id)
+        .order_by(LegalProvision.ordinal)
+        .offset(offset)
+    )
+    if limit is not None:
+        query = query.limit(limit)
+    rows = list(db.execute(query).scalars())
+    refs: dict[uuid.UUID, list[ReferenceOut]] = {}
+    for ref in db.execute(
+        select(LegalReference).where(LegalReference.source_provision_id.in_([r.id for r in rows]))
+    ).scalars():
+        refs.setdefault(ref.source_provision_id, []).append(
+            ReferenceOut(
+                reference_text=ref.reference_text,
+                target_logical_id=ref.target_logical_id,
+                target_act_id=ref.target_act_id,
+                reference_type=ref.reference_type,
+                resolution_status=ref.resolution_status,
+            )
+        )
+    out = []
+    for row in rows:
+        item = ProvisionOut.model_validate(row)
+        item.references = refs.get(row.id, [])
+        out.append(item)
+    return out
+
+
+@router.get("/{act_id}/provisions", response_model=Page[ProvisionOut])
+def list_provisions(
+    act_id: uuid.UUID,
+    _: CurrentUser,
+    db: DbSession,
+    params: Annotated[PageParams, Depends()],
+    version_id: uuid.UUID | None = None,
+) -> Page[ProvisionOut]:
+    act = db.get(LegalAct, act_id)
+    if act is None:
+        raise AppError(404, ErrorCode.NOT_FOUND, "Nie znaleziono aktu")
+    version = _version_for(db, act, version_id)
+    if version is None:
+        return Page[ProvisionOut](items=[], page=params.page, page_size=params.page_size, total=0)
+    total = db.execute(
+        select(func.count()).where(LegalProvision.legal_act_version_id == version.id)
+    ).scalar_one()
+    return Page[ProvisionOut](
+        items=_provisions(db, version, params.offset, params.page_size),
+        page=params.page,
+        page_size=params.page_size,
+        total=total,
+    )
+
+
+@router.get("/{act_id}/structure", response_model=StructureOut)
+def act_structure(
+    act_id: uuid.UUID, _: CurrentUser, db: DbSession, version_id: uuid.UUID | None = None
+) -> StructureOut:
+    """All provisions of the analysed (or given) version with their references, for the act view."""
+    act = db.get(LegalAct, act_id)
+    if act is None:
+        raise AppError(404, ErrorCode.NOT_FOUND, "Nie znaleziono aktu")
+    version = _version_for(db, act, version_id)
+    return StructureOut(
+        act=ActOut.build(act),
+        version=ActVersionOut.model_validate(version) if version else None,
+        parse_report=version.parse_report if version else None,
+        provisions=_provisions(db, version) if version else [],
+    )

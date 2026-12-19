@@ -12,4 +12,35 @@ thresholds:
   top10_confidence: 60
   review_priority: 70
 
-# Rubryki ocen i składniki Confidence Score są dodawane w zadaniu D-08.
+# Rubryki ocen dla Priority Scoring Agent są dodawane w zadaniu A-07.
+
+# Składniki Confidence Score (docs/SCORING.md, "Confidence Score"). Do kalibracji.
+confidence:
+  base:
+    CONFIRMED: 80
+    LIKELY: 65
+    PLAUSIBLE: 45
+    NEEDS_HUMAN_REVIEW: 40
+    UNCONFIRMED: 30
+    REJECTED: 0
+  adj_self_assessed:
+    HIGH: 5
+    MEDIUM: 0
+    LOW: -5
+  adj_rule_based: 10
+  adj_parse_degraded: -15
+  adj_partial: -15
+
+# Stałe oceny cząstkowe (0–10) dla problemów wykrytych regułami, zanim w M3 oceni je
+# Priority Scoring Agent (docs/IMPLEMENTATION_PLAN.md, D-08). Ocena ostrożna: odesłanie
+# do nieistniejącego lub uchylonego przepisu utrudnia stosowanie prawa, ale jego skutki
+# zależą od przepisu, czego reguła nie ocenia.
+rule_scores:
+  BROKEN_REFERENCE:
+    legal_impact: 5
+    scope: 4
+    rights: 3
+    ambiguity: 7
+    likelihood: 4
+    urgency: 3
+    rationale: "Ocena stała dla odesłań wykrytych regułą (bez oceny agenta)."
