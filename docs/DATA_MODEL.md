@@ -118,6 +118,8 @@ Pola:
 - scope_act_id;
 - scope_provision_ids – jednostki, do których definicja się odnosi, jeżeli zakres jest węższy niż akt *(1.1)*;
 - term_lemma – forma podstawowa terminu do porównań *(1.1)*;
+- legal_act_version_id, logical_provision_id, content_hash – wersja i jednostka, z której pochodzi definicja *(M3)*;
+- definition_kind (słowniczek, „ilekroć w ustawie jest mowa”), normalized_definition, scope_description, refers_to_other_act *(M3)*;
 - valid_from;
 - valid_until.
 
@@ -199,6 +201,7 @@ Pola:
 - opposing_arguments;
 - model_name;
 - prompt_version;
+- details – pełna, zwalidowana odpowiedź modelu (np. cytaty Reviewera, dalsza weryfikacja) *(M3)*;
 - created_at.
 
 ## AnalysisRun
@@ -255,6 +258,22 @@ Pola:
 - change_reason;
 - changed_by (USER, REVIEWER, SYSTEM) *(1.1)*;
 - changed_at.
+
+## AICall *(M3)*
+
+Rejestr i cache wywołań modelu (`ai_call`). Każde wywołanie czatu i embeddingów jest zapisywane od razu, w osobnej transakcji, także gdy analiza kończy się błędem.
+
+Pola: id, analysis_run_id, kind (chat | embedding), node_name, provider, model, prompt_version, input_hash, cached, status, input_tokens, output_tokens, cost_usd, duration_ms, output_json, error, created_at.
+
+`input_hash` to SHA-256 z providera, modelu, wersji promptu, wyrenderowanych wiadomości i temperatury. Wywołanie o tym samym `input_hash` ze statusem OK nie jest powtarzane (koszt 0). Strażnik budżetu sumuje `cost_usd` w miesiącu i w uruchomieniu.
+
+## TextEmbedding *(M3)*
+
+Embedding tekstu liczony raz na parę (`model_key`, `content_hash`), wspólny dla wersji aktów i analiz.
+
+Pola: id, model_key (`<provider>/<model>`), content_hash, dim, embedding (`vector` bez stałego wymiaru), created_at.
+
+Indeks HNSW jest częściowy, osobny dla każdego wymiaru (`WHERE dim = N`), tworzony przy pierwszym użyciu modelu. Zmiana modelu embeddingów nie wymaga migracji. Wyszukiwanie pełnotekstowe korzysta z indeksu GIN `to_tsvector('simple', normalized_text)` na `legal_provision`.
 
 ## Tabele powiązań *(1.1)*
 

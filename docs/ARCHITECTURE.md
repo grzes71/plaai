@@ -13,7 +13,7 @@
 | Migracje | Alembic |
 | Baza danych | PostgreSQL |
 | Wyszukiwanie semantyczne | pgvector |
-| Workflow agentów | LangGraph |
+| Workflow agentów | Kod Pythona w workerze (`app/workflows/phase_a.py`), bez LangGraph – [ADR-0009](ADR/0009-workflow-without-langgraph.md) |
 | LLM | Dowolny provider z API zgodnym z OpenAI Chat Completions (SDK `openai` z `base_url`), wybierany w `.env` – [ADR-0006](ADR/0006-ai-provider-configuration.md) |
 | Embeddings | Model embeddingowy przez API zgodne z OpenAI; provider może być inny niż dla czatu |
 | Zadania w tle | Kolejka w PostgreSQL + kontener `worker` |
@@ -42,7 +42,7 @@ System składa się z następujących komponentów:
 | Legal Knowledge Store | A | PostgreSQL + pgvector |
 | Reference Resolver | A | Ekstrakcja i rozwiązywanie odesłań |
 | Definition Extractor | A | Ekstrakcja definicji legalnych |
-| Analysis Workflow | A | LangGraph; agenci opisani w [AGENT_DESIGN.md](AGENT_DESIGN.md) |
+| Analysis Workflow | A | workflow w Pythonie (ADR-0009); agenci opisani w [AGENT_DESIGN.md](AGENT_DESIGN.md) |
 | Evidence Validator | A | Deterministyczna weryfikacja cytatów |
 | Priority Engine | A | Deterministyczny scoring ([SCORING.md](SCORING.md)) |
 | Issue Management | A | Statusy, deduplikacja, historia |
@@ -88,7 +88,7 @@ REFERENCE GRAPH    DEFINITIONS + VECTOR INDEX
          DASHBOARD
 ```
 
-Szczegółowy przebieg analizy (węzły LangGraph) jest opisany wyłącznie w [AGENT_DESIGN.md](AGENT_DESIGN.md#workflow-langgraph).
+Szczegółowy przebieg analizy (węzły workflow) jest opisany wyłącznie w [AGENT_DESIGN.md](AGENT_DESIGN.md#workflow-fazy-a).
 
 ---
 

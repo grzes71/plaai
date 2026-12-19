@@ -170,7 +170,7 @@ ELI API (Sejm) -> Ingestion -> Parser -> Legal Knowledge Store
     -> Issue store -> REST API -> Dashboard (TOP 10)
 ```
 
-The detailed workflow is defined in [docs/AGENT_DESIGN.md](docs/AGENT_DESIGN.md#workflow-langgraph), and the component overview in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The detailed workflow is defined in [docs/AGENT_DESIGN.md](docs/AGENT_DESIGN.md#workflow-fazy-a), and the component overview in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Every finding must be traceable to its original legal sources and the exact versions used during analysis.
 
@@ -180,7 +180,7 @@ Every finding must be traceable to its original legal sources and the exact vers
 
 PLAAI uses a modular architecture with separate responsibilities for legal data ingestion, document parsing, legal knowledge storage, reference resolution, AI-powered analysis, evidence verification, priority calculation, issue management, a REST API and a web frontend.
 
-Long-running work (corpus sync, analyses, embeddings) runs in a background `worker` container using a PostgreSQL-backed job queue. AI workflows are orchestrated with LangGraph.
+Long-running work (corpus sync, analyses, embeddings) runs in a background `worker` container using a PostgreSQL-backed job queue. AI workflows are plain Python code in the worker (docs/ADR/0009).
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -193,7 +193,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Backend | Python 3.12+, FastAPI, Pydantic, SQLAlchemy 2, Alembic |
 | Database | PostgreSQL with pgvector |
 | Background jobs | PostgreSQL job queue + `worker` container |
-| AI orchestration | LangGraph |
+| AI orchestration | Plain Python workflow (ADR-0009) |
 | AI models | Any OpenAI-compatible API (OpenAI, DeepSeek, Gemini, …), selected in `.env` |
 | Frontend | Next.js, TypeScript, Tailwind CSS |
 | Tests | pytest, Vitest, Playwright |
