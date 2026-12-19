@@ -45,7 +45,7 @@ test-e2e: ## Run Playwright tests against the running stack (make up, make user 
 test: test-backend test-frontend ## Run backend and frontend tests
 
 lint: ## Lint and type-check backend and frontend
-	cd backend && uv run ruff check . && uv run ruff format --check .
+	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app
 	cd frontend && npm run lint && npm run typecheck
 
 api-types: ## Regenerate backend/openapi.json and frontend API types
