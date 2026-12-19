@@ -386,11 +386,13 @@ Backend tests need a PostgreSQL database with pgvector; `make test-backend` star
 
 ```bash
 make test           # backend (pytest) and frontend (Vitest) unit and integration tests
-make lint           # ruff, eslint, tsc
+make lint           # ruff, mypy, eslint, tsc
 make test-e2e       # Playwright against a running stack (make up, make user first);
                     # set PLAAI_E2E_PASSWORD to the user's password
 make api-types      # regenerate backend/openapi.json and frontend API types after API changes
 ```
+
+GitHub Actions runs the same linters, type checks and tests on every pull request (`.github/workflows/ci.yml`).
 
 The project must include:
 
@@ -425,7 +427,61 @@ Precision and evidence correctness are more important than the total number of g
 
 ## Deployment
 
-PLAAI runs on a private VPS for a single user, with Docker Compose behind Caddy (automatic TLS) and in-app login. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+PLAAI runs on a private VPS for a single user, with Docker Compose behind the server's shared Caddy (automatic TLS) and in-app login. The design is described in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+### First deployment
+
+Requirements: Docker with Compose v2, the shared Caddy stack in `/opt/stacks/caddy` (network `caddy_default`) and a DNS `A` record for `plaai.v-app.pl`.
+
+```bash
+# 1. Code and configuration
+git clone https://github.com/grzes71/plaai.git /opt/stacks/plaai
+cd /opt/stacks/plaai
+install -m 600 .env.example .env
+```
+
+Edit `.env` and set `APP_ENV=production`, `PUBLIC_HOSTNAME=plaai.v-app.pl`, `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`, and random values for `POSTGRES_PASSWORD` (`openssl rand -hex 24`; letters and digits only, it is part of a URL) and `SESSION_SECRET` (`openssl rand -hex 32`). The `AI_*` values are needed from milestone M3.
+
+```bash
+# 2. Application
+sudo docker compose up -d --build --wait
+
+# 3. Caddy: add the site, validate, reload without downtime for the other sites
+cp -p /opt/stacks/caddy/Caddyfile /opt/stacks/caddy/Caddyfile.bak
+(echo; cat deploy/caddy/plaai.caddy) >> /opt/stacks/caddy/Caddyfile
+sudo docker exec caddy caddy validate --config /etc/caddy/Caddyfile
+sudo docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+# 4. User account (asks for a username and a password)
+sudo docker compose exec backend python scripts/create_user.py
+
+# 5. Daily backup at 03:00
+sudo install -m 644 -o root -g root deploy/cron/plaai-backup /etc/cron.d/plaai-backup
+sudo scripts/backup_db.sh
+```
+
+Check: `curl https://plaai.v-app.pl/health` returns `{"status":"ok"}`.
+
+### Update
+
+```bash
+cd /opt/stacks/plaai && git pull && sudo docker compose up -d --build --wait
+```
+
+Migrations run when the backend starts. If `deploy/caddy/plaai.caddy` changed, update the block in the shared `Caddyfile` and reload Caddy.
+
+### Restoring a backup
+
+Backups are in `/var/backups/plaai/daily` and `/var/backups/plaai/weekly`. Restoring replaces the current database, so take a fresh backup first.
+
+```bash
+cd /opt/stacks/plaai
+sudo scripts/backup_db.sh
+sudo docker compose stop backend worker
+sudo docker compose exec -T postgres sh -c 'dropdb -U "$POSTGRES_USER" --force "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
+sudo cat /var/backups/plaai/daily/plaai-YYYYMMDD-HHMMSS.dump | sudo docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --exit-on-error'
+sudo docker compose up -d --wait
+```
 
 ---
 

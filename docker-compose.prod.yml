@@ -1,0 +1,62 @@
+# PLAAI – production overrides for the VPS (docs/DEPLOYMENT.md).
+# On the server .env sets COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml, so a plain
+# `docker compose ...` always uses both files.
+#
+# TLS and routing are handled by the Caddy instance shared by all sites on the server
+# (/opt/stacks/caddy). It reaches PLAAI through its own network, `caddy_default`, under the
+# names plaai-backend and plaai-frontend. No PLAAI port is published on the host.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
+x-backend: &backend
+  build:
+    args:
+      INSTALL_DEV: "false"
+  environment:
+    APP_ENV: production
+  restart: unless-stopped
+  logging: *logging
+
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 2g
+    logging: *logging
+
+  backend:
+    <<: *backend
+    ports: !reset []
+    mem_limit: 1g
+    networks:
+      default:
+      caddy:
+        aliases: [plaai-backend]
+
+  worker:
+    <<: *backend
+    mem_limit: 1536m
+
+  frontend:
+    build:
+      args:
+        BACKEND_URL: http://plaai-backend:8000
+    ports: !reset []
+    restart: unless-stopped
+    mem_limit: 1g
+    logging: *logging
+    networks:
+      default:
+      caddy:
+        aliases: [plaai-frontend]
+
+networks:
+  caddy:
+    name: caddy_default
+    external: true

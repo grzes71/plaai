@@ -1,0 +1,2 @@
+# Daily PLAAI database backup: install as /etc/cron.d/plaai-backup (README.md, "Deployment").
+0 3 * * * root /opt/stacks/plaai/scripts/backup_db.sh >> /var/log/plaai-backup.log 2>&1
