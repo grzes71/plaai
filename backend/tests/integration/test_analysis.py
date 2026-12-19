@@ -63,7 +63,7 @@ def test_analysis_finds_broken_references_without_duplicates(db):
     synced(db)
     run = analyse(db)
     assert run.status is AnalysisStatus.SUCCEEDED
-    assert run.stats["references"]["RESOLVED"] > 1500
+    assert run.stats["references"]["RESOLVED"] > 1200  # unit headings ("§ 1.") are not counted
     issues = db.execute(select(LegalIssue)).scalars().all()
     by_source = {i.details["source_logical_id"]: i for i in issues}
     # ust. 2³ in art. 33 ust. 5 of the 2024 text points to a paragraph that does not exist

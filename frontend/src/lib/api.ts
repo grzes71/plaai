@@ -14,7 +14,15 @@ export type StructureOut = Schemas["StructureOut"];
 export type SummaryOut = Schemas["SummaryOut"];
 export type TopIssuesOut = Schemas["TopIssuesOut"];
 export type JobOut = Schemas["JobOut"];
-export type Page<T> = { items: T[]; page: number; page_size: number; total: number };
+export type BudgetOut = Schemas["BudgetOut"];
+export type EstimateOut = Schemas["EstimateOut"];
+export type AnalysisType = "PHASE_A" | "BROKEN_REFERENCE" | "DEFINITION_INCONSISTENCY";
+export type Page<T> = {
+  items: T[];
+  page: number;
+  page_size: number;
+  total: number;
+};
 
 export type IssueFilters = {
   issue_type?: string;
@@ -26,9 +34,7 @@ export type IssueFilters = {
 
 export function queryString(params: Record<string, string | number | undefined>): string {
   const entries = Object.entries(params).filter(([, v]) => v !== undefined && v !== "");
-  return entries.length
-    ? "?" + new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
-    : "";
+  return entries.length ? "?" + new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString() : "";
 }
 
 /** DOM id of a provision in the act view, e.g. DU/1994/414:art-5 -> p-DU-1994-414--art-5 */
@@ -101,17 +107,25 @@ export const api = {
     }),
   acts: () => request<Page<ActOut>>("/api/v1/acts?page_size=100"),
   actStructure: (id: string) => request<StructureOut>(`/api/v1/acts/${id}/structure`),
-  syncActs: () =>
+  syncActs: (scope: "starter" | "enabled" = "enabled") =>
     request<{ job_id: string; status: string }>("/api/v1/acts/sync", {
       method: "POST",
-      body: JSON.stringify({ scope: "starter" }),
+      body: JSON.stringify({ scope }),
     }),
   analyses: () => request<Page<AnalysisOut>>("/api/v1/analyses?page_size=50"),
   analysis: (id: string) => request<AnalysisOut>(`/api/v1/analyses/${id}`),
-  startAnalysis: () =>
-    request<{ analysis_id: string; job_id: string; status: string }>("/api/v1/analyses", {
+  startAnalysis: (analysisType: AnalysisType = "PHASE_A") =>
+    request<{
+      analysis_id: string;
+      job_id: string;
+      status: string;
+      estimated_cost_usd: number;
+    }>("/api/v1/analyses", {
       method: "POST",
-      body: JSON.stringify({ analysis_type: "BROKEN_REFERENCE" }),
+      body: JSON.stringify({ analysis_type: analysisType }),
     }),
+  estimate: (analysisType: AnalysisType) =>
+    request<EstimateOut>("/api/v1/analyses/estimate" + queryString({ analysis_type: analysisType })),
+  budget: () => request<BudgetOut>("/api/v1/budget"),
   jobs: () => request<Page<JobOut>>("/api/v1/jobs?page_size=20"),
 };

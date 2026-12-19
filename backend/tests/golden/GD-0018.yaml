@@ -1,0 +1,16 @@
+id: GD-0018
+issue_type: DEFINITION_INCONSISTENCY
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/1145
+- DU/2024/572
+provisions:
+- DU/1960/168:art-5:par-2:pkt-6
+- DU/1997/741:art-4:pkt-9b
+rationale: „Organy jednostek samorządu terytorialnego” (KPA) i „jednostka samorządu terytorialnego” (UGN)
+  to różne pojęcia (organ vs wspólnota), więc różne definicje są prawidłowe.
+source: Treść obu definicji.
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

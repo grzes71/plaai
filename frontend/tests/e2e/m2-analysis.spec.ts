@@ -20,13 +20,15 @@ test("analysis → problem → provision", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Akty prawne" })).toBeVisible();
   if ((await page.locator("a[href^='/acts/']").count()) === 0) {
     await page.goto("/analyses");
-    await page.getByRole("button", { name: "Synchronizuj akty z API Sejmu" }).click();
+    await page.getByRole("button", { name: "Synchronizuj akty Fazy A z API Sejmu" }).click();
     // the page refreshes every 5 s; wait until the sync job has finished
     await expect(page.getByText(/sync_corpus · Zakończone/)).toBeVisible({ timeout: 4 * 60_000 });
   }
 
   await page.goto("/analyses");
-  await page.getByRole("button", { name: "Uruchom analizę odesłań" }).click();
+  await page.getByLabel("Rodzaj analizy").selectOption("BROKEN_REFERENCE");
+  await expect(page.getByTestId("estimate")).toBeVisible();
+  await page.getByRole("button", { name: "Uruchom analizę" }).click();
   await expect(page.getByText("Analiza dodana do kolejki.")).toBeVisible();
   await expect(page.getByText("Zakończona").first()).toBeVisible({ timeout: 60_000 });
 

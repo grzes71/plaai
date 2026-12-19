@@ -1,0 +1,14 @@
+id: GD-0013
+issue_type: BROKEN_REFERENCE
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/572
+provisions:
+- DU/1960/168:art-25:par-2
+target: DU/1960/168:art-24:par-4
+rationale: „Przepis art. 24 § 4 stosuje się odpowiednio” – cel istnieje (jednostka redakcyjna §).
+source: DU/2024/572
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

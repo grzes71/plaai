@@ -1,0 +1,16 @@
+id: GD-0017
+issue_type: DEFINITION_INCONSISTENCY
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/1292
+- DU/2024/725
+provisions:
+- DU/1994/414:art-3:pkt-7
+- DU/2003/1568:art-3:pkt-8
+rationale: „Roboty budowlane” w ustawie o zabytkach to roboty w rozumieniu Prawa budowlanego, zawężone
+  do prac przy zabytku. Definicja pochodna, spójna.
+source: Treść obu definicji.
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

@@ -5,14 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { Badge, Card, ErrorText, Loading, formatDate, formatDateTime } from "@/components/ui";
-import {
-  api,
-  type EvidenceOut,
-  type HistoryOut,
-  type IssueDetailOut,
-  type ReviewOut,
-  provisionHref,
-} from "@/lib/api";
+import { api, type EvidenceOut, type HistoryOut, type IssueDetailOut, type ReviewOut, provisionHref } from "@/lib/api";
 import {
   changedByLabels,
   evidenceRoleLabels,
@@ -22,6 +15,9 @@ import {
   quoteStatusLabels,
   resolutionStatusLabels,
   reviewConclusionLabels,
+  reviewTypeLabels,
+  assessmentLabels,
+  scopeOverlapLabels,
 } from "@/lib/labels";
 
 const USER_STATUSES = ["CONFIRMED", "LIKELY", "NEEDS_HUMAN_REVIEW", "REJECTED"];
@@ -76,6 +72,11 @@ export default function IssuePage() {
 
   if (!issue) return error ? <ErrorText error={error} /> : <Loading />;
   const details = issue.details as Record<string, string | null>;
+  const legal = reviews.find((r) => r.review_type === "LEGAL_REVIEW");
+  const supporting = legal ? legal.supporting_arguments : (reviews[0]?.supporting_arguments ?? []);
+  const opposing = Array.from(
+    new Set([...(legal?.opposing_arguments ?? []), ...((issue.details.counter_arguments as string[]) ?? [])]),
+  );
 
   return (
     <section className="space-y-4">
@@ -98,8 +99,8 @@ export default function IssuePage() {
       <Card className="space-y-2 text-sm">
         <p>{issue.description}</p>
         <p className="text-slate-500">
-          Stan prawny: {formatDate(issue.legal_as_of)} · Wykryto: {formatDateTime(issue.first_detected_at)} ·
-          Ostatnio: {formatDateTime(issue.last_detected_at)}
+          Stan prawny: {formatDate(issue.legal_as_of)} · Wykryto: {formatDateTime(issue.first_detected_at)} · Ostatnio:{" "}
+          {formatDateTime(issue.last_detected_at)}
         </p>
         {details.resolution_status && (
           <p className="text-slate-500">
@@ -129,7 +130,10 @@ export default function IssuePage() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{label(evidenceRoleLabels, ev.role)}</span>
                 {ev.act_id ? (
-                  <Link href={provisionHref(ev.act_id, ev.logical_provision_id)} className="text-blue-700 hover:underline">
+                  <Link
+                    href={provisionHref(ev.act_id, ev.logical_provision_id)}
+                    className="text-blue-700 hover:underline"
+                  >
                     {ev.logical_provision_id}
                   </Link>
                 ) : (
@@ -153,36 +157,56 @@ export default function IssuePage() {
         </ul>
       </Card>
 
+      {issue.issue_type === "DEFINITION_INCONSISTENCY" && <DefinitionDetails details={issue.details} />}
+
+      <Card>
+        <h2 className="mb-2 font-semibold">Argumenty za i przeciw</h2>
+        <div className="grid gap-4 text-sm md:grid-cols-2">
+          <div>
+            <h3 className="font-medium">Za istnieniem problemu</h3>
+            <ArgumentList items={supporting} empty="Brak argumentów." />
+          </div>
+          <div>
+            <h3 className="font-medium">Przeciw</h3>
+            <ArgumentList items={opposing} empty="Brak argumentów." />
+          </div>
+        </div>
+        {typeof issue.details.potential_consequence === "string" && issue.details.potential_consequence && (
+          <p className="mt-3 text-sm">
+            <span className="font-medium">Możliwe konsekwencje: </span>
+            {issue.details.potential_consequence}
+          </p>
+        )}
+        {issue.proposed_solution && (
+          <p className="mt-2 text-sm">
+            <span className="font-medium">Propozycja rozwiązania (sugestia AI, nie projekt legislacyjny): </span>
+            {issue.proposed_solution}
+          </p>
+        )}
+      </Card>
+
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <h2 className="mb-2 font-semibold">Oceny cząstkowe</h2>
-          <ul className="space-y-1 text-sm">
+          <ul className="space-y-2 text-sm">
             {SCORE_FIELDS.map(([field, title]) => (
-              <li key={field} className="flex justify-between">
-                <span>{title}</span>
-                <span className="font-medium">{issue[field]}</span>
+              <li key={field}>
+                <div className="flex justify-between">
+                  <span>{title}</span>
+                  <span className="font-medium">{issue[field]}</span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  {String(issue.score_rationales[field.replace("_score", "")] ?? "")}
+                </p>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-slate-500">{Object.values(issue.score_rationales)[0] as string}</p>
         </Card>
         <Card>
           <h2 className="mb-2 font-semibold">Weryfikacja</h2>
-          {reviews.map((r) => (
-            <div key={r.id} className="mb-3 text-sm">
-              <p className="font-medium">
-                {label(reviewConclusionLabels, r.conclusion)} · {formatDateTime(r.created_at)}
-              </p>
-              <p className="text-slate-600">{r.reasoning}</p>
-              {r.opposing_arguments.length > 0 && (
-                <ul className="mt-1 list-disc pl-5 text-xs text-slate-500">
-                  {r.opposing_arguments.map((a) => (
-                    <li key={a}>{a}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )).slice(0, 3)}
+          {reviews.slice(0, 4).map((r) => (
+            <ReviewBlock key={r.id} review={r} />
+          ))}
         </Card>
       </div>
 
@@ -231,5 +255,89 @@ export default function IssuePage() {
         <ErrorText error={error} />
       </Card>
     </section>
+  );
+}
+
+function ArgumentList({ items, empty }: { items: string[]; empty: string }) {
+  if (!items.length) return <p className="text-slate-500">{empty}</p>;
+  return (
+    <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
+      {items.map((a) => (
+        <li key={a}>{a}</li>
+      ))}
+    </ul>
+  );
+}
+
+type CitedQuote = {
+  logical_provision_id: string;
+  quoted_text: string;
+  explanation?: string;
+};
+
+function ReviewBlock({ review }: { review: ReviewOut }) {
+  const details = review.details as Record<string, unknown>;
+  const cited = (details.cited_evidence as CitedQuote[] | undefined) ?? [];
+  const conclusion =
+    review.review_type === "ASSESSMENT"
+      ? label(assessmentLabels, review.conclusion)
+      : label(reviewConclusionLabels, review.conclusion);
+  return (
+    <div className="mb-4 text-sm" data-testid="review">
+      <p className="font-medium">
+        {label(reviewTypeLabels, review.review_type)}: {conclusion}
+      </p>
+      <p className="text-xs text-slate-500">
+        {formatDateTime(review.created_at)}
+        {review.model_name ? ` · ${review.model_name}` : ""}
+        {review.prompt_version ? ` · ${review.prompt_version}` : ""}
+      </p>
+      <p className="mt-1 text-slate-600">{review.reasoning}</p>
+      {cited.length > 0 && (
+        <ul className="mt-1 space-y-1 text-xs">
+          {cited.map((q) => (
+            <li key={q.logical_provision_id + q.quoted_text}>
+              <span className="font-medium">{q.logical_provision_id}</span>: „{q.quoted_text}”
+              {q.explanation ? ` – ${q.explanation}` : ""}
+            </li>
+          ))}
+        </ul>
+      )}
+      {typeof details.exceptions_checked === "string" && details.exceptions_checked && (
+        <p className="mt-1 text-xs text-slate-500">Sprawdzone wyjątki: {details.exceptions_checked}</p>
+      )}
+      {typeof details.further_verification === "string" && details.further_verification && (
+        <p className="mt-1 text-xs text-slate-500">Dalsza weryfikacja: {details.further_verification}</p>
+      )}
+      {typeof details.note === "string" && details.note && (
+        <p className="mt-1 text-xs text-amber-800">{details.note}</p>
+      )}
+    </div>
+  );
+}
+
+function DefinitionDetails({ details }: { details: Record<string, unknown> }) {
+  const scope = details.scope_comparison as { overlap?: string; explanation?: string } | undefined;
+  const differences = (details.differences as string[] | undefined) ?? [];
+  return (
+    <Card className="text-sm">
+      <h2 className="mb-2 font-semibold">Porównanie definicji</h2>
+      <p>
+        Terminy: „{String(details.term ?? "")}” i „{String(details.compared_term ?? "")}” · powód porównania:{" "}
+        {String(details.pair_reason ?? "")}
+      </p>
+      {scope && (
+        <p className="mt-1">
+          <span className="font-medium">{label(scopeOverlapLabels, scope.overlap ?? "")}: </span>
+          {scope.explanation}
+        </p>
+      )}
+      {differences.length > 0 && (
+        <>
+          <h3 className="mt-2 font-medium">Różnice zakresu</h3>
+          <ArgumentList items={differences} empty="" />
+        </>
+      )}
+    </Card>
   );
 }

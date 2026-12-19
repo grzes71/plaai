@@ -1,0 +1,18 @@
+id: GD-0015
+issue_type: DEFINITION_INCONSISTENCY
+expected: POSITIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/1130
+- DU/2024/1145
+provisions:
+- DU/1997/741:art-4:pkt-3a
+- DU/2003/717:art-2:pkt-12
+rationale: '„Działka budowlana” ma dwie różne definicje: w UGN to zabudowana działka gruntu umożliwiająca
+  korzystanie z istniejących budynków, w ustawie o planowaniu – nieruchomość lub działka spełniająca wymogi
+  realizacji obiektów budowlanych. Różnica zakresu (zabudowana vs przeznaczona do zabudowy) jest powszechnie
+  wskazywana w literaturze.'
+source: Porównanie treści obu definicji; do uzupełnienia przez właściciela źródło (publikacja/orzeczenie).
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

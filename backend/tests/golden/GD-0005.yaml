@@ -1,0 +1,15 @@
+id: GD-0005
+issue_type: BROKEN_REFERENCE
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/725
+provisions:
+- DU/1994/414:art-57:ust-1bb
+target: DU/1994/414:art-57:ust-1:pkt-6a
+rationale: Art. 57 ust. 1 pkt 6a istnieje w akcie, ale w HTML API Sejmu jest sklejony z pkt 6 („…przyłączy;
+  6a) kopię świadectwa…”). Brak celu to artefakt źródła, nie wada prawa.
+source: 'HTML DU/2024/725: element pint_6 zawiera tekst pkt 6a.'
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

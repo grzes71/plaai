@@ -1,0 +1,16 @@
+id: GD-0002
+issue_type: BROKEN_REFERENCE
+expected: POSITIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/725
+provisions:
+- DU/1994/414:art-84ab:pkt-1
+target: DU/1994/414:art-82b:ust-1a
+rationale: Art. 84ab pkt 1 PB odsyła do „art. 82b ust. 1 i 1a”, a art. 82b nie ma ust. 1a; rejestr terenów
+  zamkniętych jest w art. 82b ust. 1 pkt 1a. Intencja jest czytelna, ale odesłanie jest nieprecyzyjne
+  (niska waga).
+source: Struktura art. 82b w DU/2024/725 (ust. 1 pkt 1, 1a, 2, 3; ust. 2, 3, 3a...).
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

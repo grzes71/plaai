@@ -31,7 +31,7 @@ from typing import Any
 from lxml import html as lxml_html
 from lxml.html import HtmlElement
 
-PARSER_VERSION = "eli-html-1"
+PARSER_VERSION = "eli-html-2"
 
 UNIT_TYPES: dict[str, tuple[str, str, bool]] = {
     # html type: (provision_type, id prefix, systematising)
@@ -232,6 +232,16 @@ def parse_act_html(html: str, eli: str, struct: list[dict[str, Any]] | None = No
         counts[ptype] = counts.get(ptype, 0) + 1
         return len(units) - 1
 
+    def extend_last(text: str) -> None:
+        nonlocal offset
+        last = units[-1]
+        joined = collapse(f"{last.original_text} {text}")
+        offset += len(joined) - len(last.original_text)
+        texts[-1] = joined
+        last.original_text = joined
+        last.normalized_text = normalize(joined)
+        last.end_offset = offset
+
     def walk_units(container: HtmlElement, parent: int | None, path: str, sys_path: str) -> None:
         nonlocal unrecognized
         for el in container.iter():
@@ -247,6 +257,15 @@ def parse_act_html(html: str, eli: str, struct: list[dict[str, Any]] | None = No
             mapping = UNIT_TYPES.get(kind)
             text = own_text(el)
             display, segment = _number(kind, el.get("data-id"))
+            if (
+                kind == "pass"
+                and el.get("data-id") == "pass_"
+                and parent == len(units) - 1
+                and not any(_is_unit(d) for d in el.iterdescendants())
+            ):
+                # Unnumbered paragraph that is the article's body (rule 9): part of the parent.
+                extend_last(text)
+                continue
             if mapping is None or segment is None:
                 unrecognized += 1
                 warnings.append(f"unrecognized unit {el.get('id')!r} ({kind})")

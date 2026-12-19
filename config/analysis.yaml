@@ -13,8 +13,10 @@ issue_types:
   - AMBIGUITY
   - LEGISLATIVE_TECHNIQUE
 
-# Analizy włączane kolejno w zadaniach D-07 i A-06.
-enabled_analyses: []
+# Analizy Fazy A (D-07, A-06). PHASE_A w API uruchamia obie gałęzie workflow.
+enabled_analyses:
+  - BROKEN_REFERENCE
+  - DEFINITION_INCONSISTENCY
 
 # Budżet kosztów AI (docs/AGENT_DESIGN.md, "Budżet LLM").
 budget:
@@ -22,8 +24,64 @@ budget:
   per_run_usd: 2.0
 
 # Cennik modeli w USD za 1 mln tokenów, klucz "<AI_PROVIDER>/<model>" (zob. .env).
-# Model bez ceny nie może zostać użyty. Ceny uzupełnia się z cennika providera (zadanie A-02).
-pricing: {}
-#  deepseek/deepseek-flash:
-#    input_per_1m_usd: 0.0
-#    output_per_1m_usd: 0.0
+# Model bez ceny nie może zostać użyty. Ceny z cenników providerów z 2026-12-19 (ADR-0007).
+# DeepSeek: cena w godzinach szczytu (poza szczytem jest o połowę niższa) i bez rabatu za
+# trafienie w cache providera, więc koszt jest liczony z zapasem.
+pricing:
+  deepseek/deepseek-flash:
+    input_per_1m_usd: 0.30
+    output_per_1m_usd: 1.20
+  deepseek/deepseek-v4-pro:
+    input_per_1m_usd: 1.32
+    output_per_1m_usd: 3.96
+  openai/text-embedding-3-small:
+    input_per_1m_usd: 0.02
+  # Alternatywy z ADR-0007 (te same zasady: cena płatnego planu, sprawdzona 2026-12-19).
+  openai/gpt-6-luna:
+    input_per_1m_usd: 0.10
+    output_per_1m_usd: 0.50
+  gemini/gemini-2.5-flash-lite:
+    input_per_1m_usd: 0.10
+    output_per_1m_usd: 0.40
+  gemini/gemini-embedding-001:
+    input_per_1m_usd: 0.15
+
+# Wywołania modeli (A-01). temperature 0 dla powtarzalności ocen (A-08).
+ai:
+  temperature: 0.0
+  max_output_tokens: 2000
+  request_timeout_seconds: 120
+  embedding_batch_size: 64
+
+# Wersje promptów używane przez workflow (pliki backend/app/agents/*/prompts/<wersja>.md).
+# Nowa wersja promptu to nowy plik; zmiana wersji tutaj wymaga regresji na Golden Dataset.
+prompts:
+  assess_reference: assess_reference_v1
+  analyze_definition: analyze_definition_v1
+  legal_review: legal_review_v1
+  priority_scoring: priority_scoring_v1
+
+# Średnie zużycie tokenów na wywołanie, używane do szacunku kosztu, dopóki w bazie nie ma
+# historii wywołań danego węzła (A-01, A-02).
+estimates:
+  default_reference_candidates: 20
+  default_definition_pairs: 30
+  # Zmierzone na promptach dla 6 aktów Fazy A (ADR-0007), zaokrąglone w górę.
+  tokens:
+    assess_reference: {input: 2500, output: 700}
+    analyze_definition: {input: 1800, output: 800}
+    legal_review: {input: 3500, output: 1200}
+    priority_scoring: {input: 800, output: 700}
+  chars_per_token: 3.0
+
+# Definition Analyzer (A-04..A-06).
+definitions:
+  # minimalne podobieństwo cosinusowe embeddingów terminów z różnych aktów
+  term_similarity_threshold: 0.86
+  # górny limit par definicji przekazywanych do modelu w jednym uruchomieniu
+  max_pairs: 60
+
+# Wyszukiwanie hybrydowe (A-05) i kontekst dla modelu (A-03, A-07).
+search:
+  context_provisions: 6
+  max_provision_chars: 2500

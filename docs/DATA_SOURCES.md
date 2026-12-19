@@ -182,6 +182,7 @@ Zasady:
 6. Normalizacja numeracji: małe litery, bez spacji i kropek, cyfry rzymskie bez zmian (`art-5a`, `rozdz-iia`).
 7. Numer z indeksem górnym (art. 5¹, w HTML `data-id="arti_5_1"`) ma segment `art-5_1`. Jednostki systematyzujące mają identyfikator złożony z nadrzędnych jednostek systematyzujących (`DU/1960/168:dzial-ii:rozdz-2`), bo numeracja rozdziałów powtarza się w działach.
 8. Załączniki: `DU/1994/414:zal-1`. Jeżeli źródło zawiera dwie jednostki o tym samym numerze (np. uchylona i nowa lit. c), druga dostaje przyrostek `~2` i parser raportuje ostrzeżenie.
+9. Ustęp bez numeru (`data-id="pass_"`, np. część wspólna po wyliczeniu w tekście jednolitym) nie dostaje własnego identyfikatora: jego tekst jest doklejany do poprzedniej jednostki tego samego rodzica. Defekty źródła, np. dwa punkty w jednym elemencie HTML (Prawo budowlane, art. 57 ust. 1 pkt 6 i 6a), nie są naprawiane: parser nie zgaduje struktury.
 
 Implementacja: `backend/app/services/parser.py` (parser oparty na znacznikach `div.unit` z HTML ELI API, zob. ADR-0001). `original_text` jednostki to jej własny tekst: nagłówek i treść poza jednostkami podrzędnymi, bez przypisów. Tekst po jednostkach podrzędnych (część wspólna wyliczenia) należy do jednostki nadrzędnej.
 

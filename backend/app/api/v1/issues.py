@@ -92,6 +92,8 @@ class ReviewOut(BaseModel):
     supporting_arguments: list[str]
     opposing_arguments: list[str]
     model_name: str | None
+    prompt_version: str | None
+    details: dict[str, Any]
     created_at: datetime
 
 

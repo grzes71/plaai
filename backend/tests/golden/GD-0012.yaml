@@ -1,0 +1,15 @@
+id: GD-0012
+issue_type: BROKEN_REFERENCE
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/1465
+provisions:
+- DU/1990/95:art-24k:ust-1:pkt-1
+target: DU/1990/95:art-24b:ust-6
+rationale: „art. 383 lub art. 492 ustawy, o której mowa w art. 24b ust. 6” – art. 383 i 492 dotyczą Kodeksu
+  wyborczego (nie USG), a art. 24b ust. 6 USG istnieje. Nie zgłaszać.
+source: DU/2024/1465
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

@@ -181,7 +181,7 @@ Kryteria akceptacji:
 
 ### D-07. Reguły BROKEN_REFERENCE (bez LLM)
 
-Reguły 1–4 z [AGENT_DESIGN.md](AGENT_DESIGN.md#agent-reference-analyzer-faza-a), format `IssueCandidate`, weryfikacja cytatów, zapis `AnalysisRun` i artefaktów. Workflow LangGraph z jedną gałęzią.
+Reguły 1–4 z [AGENT_DESIGN.md](AGENT_DESIGN.md#agent-reference-analyzer-faza-a), format `IssueCandidate`, weryfikacja cytatów, zapis `AnalysisRun` i artefaktów. Workflow z jedną gałęzią.
 
 Kryteria akceptacji:
 
@@ -322,6 +322,8 @@ Wymaga od właściciela: zatwierdzenia oczekiwanych wyników przypadków.
 ### A-11. Raport jakości Fazy A
 
 Raport z metrykami, kosztami, przykładami błędów i rekomendacją, czy przejść do Fazy B.
+
+Stan realizacji (2026-12-19): A-01..A-09 zrealizowane w kodzie, testowane z atrapą providera. Decyzje do zatwierdzenia: modele i koszt ([ADR-0007](ADR/0007-phase-a-models-and-cost.md), ok. 0,40 USD za pełną analizę 6 aktów), lematyzacja terminów ([ADR-0008](ADR/0008-term-lemmatization.md)), workflow bez LangGraph ([ADR-0009](ADR/0009-workflow-without-langgraph.md)). A-10: 21 proponowanych przypadków w `backend/tests/golden/` (czekają na zatwierdzenie) i `make eval`. A-11: wstępny raport [docs/reports/PHASE_A_QUALITY.md](reports/PHASE_A_QUALITY.md); metryki z LLM po pierwszym uruchomieniu z prawdziwymi kluczami. Wszystkie wyniki są częściowe (ADR-0003), więc TOP 10 zostaje puste do czasu obsługi tekstów PDF.
 
 ---
 

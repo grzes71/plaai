@@ -1,0 +1,14 @@
+id: GD-0007
+issue_type: BROKEN_REFERENCE
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/725
+provisions:
+- DU/1994/414:art-82b:ust-3
+target: DU/1994/414:art-82b:ust-1:pkt-1a
+rationale: „Rejestr, o którym mowa w ust. 1 pkt 1a” – cel istnieje i ma właściwą treść.
+source: DU/2024/725
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

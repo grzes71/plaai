@@ -136,7 +136,7 @@ Zadania:
 
 Nie każde odesłanie do uchylonego przepisu oznacza błąd.
 
-Reguły deterministyczne (M2, `backend/app/services/references.py` i `analysis.py`): kandydatem BROKEN_REFERENCE jest odesłanie ze statusem `TARGET_MISSING` lub `TARGET_REPEALED` z nieuchylonej jednostki analizowanej wersji. Dla precyzji odesłanie nie jest zgłaszane, gdy: wskazuje akt spoza korpusu; odsyła do aktu wskazanego wcześniej („tej ustawy”); po łańcuchu bez nazwy aktu w tym samym zdaniu pada nazwa innego aktu; odesłanie względne otwiera wyliczenie („2) pkt 6 nie stosuje się”); cel jest niejednoznaczny. `fingerprint` problemu BROKEN_REFERENCE obejmuje identyfikator przepisu źródłowego i identyfikator celu odesłania (także nieistniejącego), bo jeden przepis może zawierać kilka błędnych odesłań.
+Reguły deterministyczne (M2, `backend/app/services/references.py` i `analysis.py`): kandydatem BROKEN_REFERENCE jest odesłanie ze statusem `TARGET_MISSING` lub `TARGET_REPEALED` z nieuchylonej jednostki analizowanej wersji. Dla precyzji odesłanie nie jest zgłaszane, gdy: wskazuje akt spoza korpusu; odsyła do aktu wskazanego wcześniej („tej ustawy”); po łańcuchu bez nazwy aktu w tym samym zdaniu pada nazwa innego aktu; odesłanie względne otwiera wyliczenie („2) pkt 6 nie stosuje się”); bezpośrednio po łańcuchu stoi słowo nazywające inny akt („art. 212 ust. 1 ustawy, o której mowa…”, „art. 7 dekretu…”, ale nie „niniejszej ustawy”, M3); cel jest niejednoznaczny. Nagłówek jednostki („§ 1.”) nie jest odesłaniem. `fingerprint` problemu BROKEN_REFERENCE obejmuje identyfikator przepisu źródłowego i identyfikator celu odesłania (także nieistniejącego), bo jeden przepis może zawierać kilka błędnych odesłań.
 
 Agent musi uwzględniać przepisy przejściowe, przepisy zastępujące i reguły intertemporalne.
 
@@ -237,7 +237,9 @@ Agent ocenia sześć kryteriów z [SCORING.md](SCORING.md) według rubryk z `con
 
 ---
 
-## Workflow LangGraph
+## Workflow Fazy A
+
+Workflow jest kodem Pythona w `backend/app/workflows/phase_a.py`, bez LangGraph ([ADR-0009](ADR/0009-workflow-without-langgraph.md)). Gałęzie wykonują się kolejno, ale błąd jednej nie usuwa wyników drugiej. Bez skonfigurowanego providera AI działa tylko etap reguł (jak w M2).
 
 Workflow Fazy A ma następujące węzły. Analizy typów działają równolegle; w Fazie B dochodzą kolejne gałęzie.
 

@@ -52,3 +52,18 @@ def test_unknown_enabled_analysis_is_rejected(tmp_path: Path) -> None:
 
     with pytest.raises(ConfigError, match="unknown issue types"):
         load_app_config(_copy_config(tmp_path, **{"analysis.yaml": enable_unknown}))
+
+
+def test_rubrics_need_all_anchor_points(tmp_path: Path) -> None:
+    def break_rubric(data: dict) -> None:
+        del data["rubrics"]["scope"]["anchors"][5]
+
+    with pytest.raises(ConfigError, match="anchors 0, 5 and 10"):
+        load_app_config(_copy_config(tmp_path, **{"scoring.yaml": break_rubric}))
+
+
+def test_phase_a_models_are_priced() -> None:
+    config = load_app_config(REPO_CONFIG)
+    for key in ("deepseek/deepseek-flash", "deepseek/deepseek-v4-pro"):
+        assert key in config.analysis.pricing
+    assert set(config.scoring.rubrics) == set(config.scoring.weights.model_dump())

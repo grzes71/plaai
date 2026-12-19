@@ -213,9 +213,29 @@ export interface paths {
         put?: never;
         /**
          * Create Analysis
-         * @description Queue an analysis. M2: BROKEN_REFERENCE by deterministic rules, no AI cost.
+         * @description Queue an analysis. 409 BUDGET_EXCEEDED when its estimate exceeds the budget left.
          */
         post: operations["create_analysis_api_v1_analyses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analyses/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estimate Analysis
+         * @description Estimated AI cost of an analysis before it starts (upper bound, no cache).
+         */
+        get: operations["estimate_analysis_api_v1_analyses_estimate_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -393,6 +413,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Budget */
+        get: operations["get_budget_api_v1_budget_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -527,10 +564,10 @@ export interface components {
         AnalysisCreate: {
             /**
              * Analysis Type
-             * @default BROKEN_REFERENCE
-             * @constant
+             * @default PHASE_A
+             * @enum {string}
              */
-            analysis_type: "BROKEN_REFERENCE";
+            analysis_type: "PHASE_A" | "BROKEN_REFERENCE" | "DEFINITION_INCONSISTENCY";
             /** Legal As Of */
             legal_as_of?: string | null;
         };
@@ -556,6 +593,16 @@ export interface components {
             corpus_version: string | null;
             /** Model Name */
             model_name: string | null;
+            /** Prompt Version */
+            prompt_version: string | null;
+            /** Parameters */
+            parameters: {
+                [key: string]: unknown;
+            };
+            /** Token Usage */
+            token_usage: {
+                [key: string]: unknown;
+            };
             /** Estimated Cost */
             estimated_cost: number;
             /** Stats */
@@ -579,11 +626,78 @@ export interface components {
          * @enum {string}
          */
         AnalysisStatus: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "STOPPED_BUDGET";
+        /** BudgetOut */
+        BudgetOut: {
+            /**
+             * Month Start
+             * Format: date-time
+             */
+            month_start: string;
+            /** Monthly Limit Usd */
+            monthly_limit_usd: number;
+            /** Per Run Limit Usd */
+            per_run_limit_usd: number;
+            /** Spent Usd */
+            spent_usd: number;
+            /** Remaining Usd */
+            remaining_usd: number;
+            /** Used Ratio */
+            used_ratio: number;
+            /** Calls */
+            calls: number;
+            /** Cached Calls */
+            cached_calls: number;
+            /** By Model */
+            by_model: components["schemas"]["ModelSpend"][];
+            /** Recent Runs */
+            recent_runs: components["schemas"]["RunCost"][];
+            /** Ai Configured */
+            ai_configured: boolean;
+            /** Provider */
+            provider: string;
+            /** Chat Model */
+            chat_model: string;
+            /** Reviewer Model */
+            reviewer_model: string;
+            /** Embedding Model */
+            embedding_model: string;
+        };
         /**
          * ChangedBy
          * @enum {string}
          */
         ChangedBy: "USER" | "REVIEWER" | "SYSTEM";
+        /** EstimateOut */
+        EstimateOut: {
+            /** Analysis Type */
+            analysis_type: string;
+            /** Ai Configured */
+            ai_configured: boolean;
+            /** Estimated Cost Usd */
+            estimated_cost_usd: number;
+            /** Month Spent Usd */
+            month_spent_usd: number;
+            /** Month Remaining Usd */
+            month_remaining_usd: number;
+            /** Per Run Limit Usd */
+            per_run_limit_usd: number;
+            /** Allowed */
+            allowed: boolean;
+            /** Reference Candidates */
+            reference_candidates: number;
+            /** Definition Pairs */
+            definition_pairs: number;
+            /** Breakdown */
+            breakdown: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /** Error */
+            error: string | null;
+            /** Note */
+            note: string;
+        };
         /** EvidenceOut */
         EvidenceOut: {
             /**
@@ -839,6 +953,19 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** ModelSpend */
+        ModelSpend: {
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string;
+            /** Calls */
+            calls: number;
+            /** Cached Calls */
+            cached_calls: number;
+            /** Cost Usd */
+            cost_usd: number;
+        };
         /** Page[ActOut] */
         Page_ActOut_: {
             /** Items */
@@ -971,6 +1098,28 @@ export interface components {
             opposing_arguments: string[];
             /** Model Name */
             model_name: string | null;
+            /** Prompt Version */
+            prompt_version: string | null;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** RunCost */
+        RunCost: {
+            /** Id */
+            id: string;
+            /** Analysis Type */
+            analysis_type: string;
+            /** Status */
+            status: string;
+            /** Cost Usd */
+            cost_usd: number;
             /**
              * Created At
              * Format: date-time
@@ -1491,6 +1640,37 @@ export interface operations {
             };
         };
     };
+    estimate_analysis_api_v1_analyses_estimate_get: {
+        parameters: {
+            query?: {
+                analysis_type?: "PHASE_A" | "BROKEN_REFERENCE" | "DEFINITION_INCONSISTENCY";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_analysis_api_v1_analyses__analysis_id__get: {
         parameters: {
             query?: never;
@@ -1804,6 +1984,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SummaryOut"];
+                };
+            };
+        };
+    };
+    get_budget_api_v1_budget_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOut"];
                 };
             };
         };

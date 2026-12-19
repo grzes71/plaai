@@ -1,0 +1,17 @@
+id: GD-0001
+issue_type: BROKEN_REFERENCE
+expected: POSITIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/725
+provisions:
+- DU/1994/414:art-33:ust-5
+target: DU/1994/414:art-33:ust-3
+rationale: 'Art. 33 ust. 5 PB odsyła do dokumentów „o których mowa w ust. 2³” (w HTML: „ust. 2<I>3</I>”).
+  Ust. 2³ nie istnieje; jeżeli tekst ma brzmieć „ust. 2 i 3”, to ust. 3 jest uchylony. W obu odczytaniach
+  odesłanie jest wadliwe (cel brakujący albo uchylony).'
+source: Tekst jednolity DU/2024/725, art. 33 ust. 3 „(uchylony)”; wykryte w M2. Do potwierdzenia brzmienie
+  w PDF najnowszego tekstu jednolitego.
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

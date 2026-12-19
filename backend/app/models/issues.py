@@ -184,6 +184,8 @@ class LegalIssueReview(Base):
     opposing_arguments: Mapped[list[str]] = mapped_column(JSONB, default=list)
     model_name: Mapped[str | None] = mapped_column(String(128))
     prompt_version: Mapped[str | None] = mapped_column(String(64))
+    # full validated model output (e.g. Legal Reviewer: cited evidence, further verification)
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

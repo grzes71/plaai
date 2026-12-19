@@ -1,0 +1,14 @@
+id: GD-0014
+issue_type: BROKEN_REFERENCE
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/572
+provisions:
+- DU/1960/168:art-121a
+target: DU/1960/168:art-117
+rationale: Zakres „art. 117-121” – wszystkie artykuły istnieją.
+source: DU/2024/572
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

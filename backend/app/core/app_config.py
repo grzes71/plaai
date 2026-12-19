@@ -56,6 +56,42 @@ class ModelPrice(BaseModel):
     output_per_1m_usd: float = Field(0, ge=0)
 
 
+class AIOptions(BaseModel):
+    temperature: float = Field(default=0.0, ge=0, le=2)
+    max_output_tokens: int = Field(default=2000, gt=0)
+    request_timeout_seconds: float = Field(default=120, gt=0)
+    embedding_batch_size: int = Field(default=64, gt=0, le=2048)
+
+
+class PromptVersions(BaseModel):
+    assess_reference: str = "assess_reference_v1"
+    analyze_definition: str = "analyze_definition_v1"
+    legal_review: str = "legal_review_v1"
+    priority_scoring: str = "priority_scoring_v1"
+
+
+class TokenEstimate(BaseModel):
+    input: int = Field(ge=0)
+    output: int = Field(ge=0)
+
+
+class Estimates(BaseModel):
+    default_reference_candidates: int = Field(default=20, ge=0)
+    default_definition_pairs: int = Field(default=30, ge=0)
+    tokens: dict[str, TokenEstimate] = Field(default_factory=dict)
+    chars_per_token: float = Field(default=3.0, gt=0)
+
+
+class DefinitionOptions(BaseModel):
+    term_similarity_threshold: float = Field(default=0.86, ge=0, le=1)
+    max_pairs: int = Field(default=60, ge=0)
+
+
+class SearchOptions(BaseModel):
+    context_provisions: int = Field(default=6, ge=0, le=50)
+    max_provision_chars: int = Field(default=2500, gt=100)
+
+
 class AnalysisConfig(BaseModel):
     issue_types: list[str] = Field(min_length=1)
     enabled_analyses: list[str] = Field(default_factory=list)
@@ -63,6 +99,11 @@ class AnalysisConfig(BaseModel):
     # Keyed by "<AI_PROVIDER>/<model>". A model without a price cannot be used, because its cost
     # could not be counted against the budget.
     pricing: dict[str, ModelPrice] = Field(default_factory=dict)
+    ai: AIOptions = AIOptions()
+    prompts: PromptVersions = PromptVersions()
+    estimates: Estimates = Estimates()
+    definitions: DefinitionOptions = DefinitionOptions()
+    search: SearchOptions = SearchOptions()
 
     @model_validator(mode="after")
     def enabled_are_known(self) -> "AnalysisConfig":
@@ -111,11 +152,29 @@ class RuleScores(BaseModel):
     rationale: str = ""
 
 
+class Rubric(BaseModel):
+    name: str
+    anchors: dict[int, str]
+
+    @model_validator(mode="after")
+    def has_anchor_points(self) -> "Rubric":
+        if set(self.anchors) != {0, 5, 10}:
+            raise ValueError(f"rubric '{self.name}' needs anchors 0, 5 and 10")
+        return self
+
+
 class ScoringConfig(BaseModel):
     weights: ScoringWeights
     thresholds: Thresholds
     confidence: ConfidenceConfig
     rule_scores: dict[str, RuleScores] = Field(default_factory=dict)
+    rubrics: dict[str, Rubric] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def rubrics_cover_weights(self) -> "ScoringConfig":
+        if self.rubrics and set(self.rubrics) != set(ScoringWeights.model_fields):
+            raise ValueError("rubrics must cover exactly the scoring criteria of `weights`")
+        return self
 
 
 class AppConfig(BaseModel):

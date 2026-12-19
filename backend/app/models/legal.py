@@ -176,3 +176,33 @@ class LegalReference(Base):
     end_offset: Mapped[int | None] = mapped_column(Integer)
     valid_from: Mapped[date | None] = mapped_column(Date)
     valid_until: Mapped[date | None] = mapped_column(Date)
+
+
+class LegalDefinition(Base):
+    """Legal definition found in a provision of an analysed act version (A-04)."""
+
+    __tablename__ = "legal_definition"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    legal_act_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("legal_act_version.id", ondelete="CASCADE"), index=True
+    )
+    source_provision_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("legal_provision.id", ondelete="CASCADE")
+    )
+    logical_provision_id: Mapped[str] = mapped_column(String(255))
+    defined_term: Mapped[str] = mapped_column(Text)
+    term_lemma: Mapped[str] = mapped_column(String(255), index=True)
+    definition_text: Mapped[str] = mapped_column(Text)
+    normalized_definition: Mapped[str] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    definition_kind: Mapped[str] = mapped_column(String(32))  # GLOSSARY | INLINE
+    scope_type: Mapped[str] = mapped_column(String(32))  # ACT | DIVISION | CHAPTER | ...
+    scope_description: Mapped[str] = mapped_column(Text)
+    scope_act_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("legal_act.id", ondelete="CASCADE")
+    )
+    scope_provision_ids: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    refers_to_other_act: Mapped[bool] = mapped_column(Boolean, default=False)
+    valid_from: Mapped[date | None] = mapped_column(Date)
+    valid_until: Mapped[date | None] = mapped_column(Date)

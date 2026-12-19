@@ -1,0 +1,16 @@
+id: GD-0020
+issue_type: DEFINITION_INCONSISTENCY
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/1145
+- DU/2024/1465
+provisions:
+- DU/1990/95:art-11a:ust-3
+- DU/1997/741:art-4:pkt-9b_1
+rationale: Klauzule „wójt obejmuje burmistrza i prezydenta miasta” (USG) i „starosta obejmuje prezydenta
+  miasta na prawach powiatu” (UGN) dotyczą różnych organów; to rozszerzenia zakresu, nie sprzeczne definicje.
+source: Treść obu przepisów.
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null
