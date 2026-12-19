@@ -1,3 +1,4 @@
+from app.models.ai import AICall, TextEmbedding
 from app.models.issues import (
     AnalysisArtifact,
     AnalysisRun,
@@ -18,6 +19,7 @@ from app.models.legal import (
     IngestionStatus,
     LegalAct,
     LegalActVersion,
+    LegalDefinition,
     LegalProvision,
     LegalReference,
     ParseQuality,
@@ -28,6 +30,9 @@ from app.models.legal import (
 from app.models.user import User
 
 __all__ = [
+    "AICall",
+    "TextEmbedding",
+    "LegalDefinition",
     "AnalysisArtifact",
     "AnalysisRun",
     "AnalysisStatus",

@@ -4,7 +4,7 @@ COMPOSE := docker compose
 TEST_DB_CONTAINER := plaai-testdb
 TEST_DATABASE_URL := postgresql+psycopg://plaai:plaai@localhost:5433/plaai_test
 
-.PHONY: help up down logs ps migrate user sync test test-backend test-live test-frontend test-e2e lint testdb api-types eli-fixtures
+.PHONY: help up down logs ps migrate user sync test test-backend test-live test-frontend test-e2e lint testdb api-types eli-fixtures eval
 
 help: ## Show available targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -29,6 +29,9 @@ user: ## Create the single user account
 
 sync: ## Queue corpus synchronisation from the Sejm ELI API (M2 starter acts)
 	$(COMPOSE) exec backend python -c "from app.db.session import get_sessionmaker; from app.jobs import queue; s = get_sessionmaker()(); print(queue.enqueue(s, 'sync_corpus', {'scope': 'starter'}).id)"
+
+eval: ## Evaluate the latest analysis run on the Golden Dataset (ARGS="--run <id>" etc.)
+	$(COMPOSE) exec backend python scripts/evaluate.py $(ARGS)
 
 testdb: ## Start a throwaway PostgreSQL + pgvector for backend tests (port 5433)
 	@docker inspect $(TEST_DB_CONTAINER) >/dev/null 2>&1 || \

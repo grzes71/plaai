@@ -1,0 +1,16 @@
+id: GD-0019
+issue_type: DEFINITION_INCONSISTENCY
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/1145
+- DU/2024/725
+provisions:
+- DU/1994/414:art-3:pkt-3
+- DU/1997/741:art-4:pkt-1
+rationale: Para wskazana tylko przez podobieństwo wektorowe; „budowla” (PB) i „nieruchomość gruntowa”
+  (UGN) to różne terminy. Nie zgłaszać.
+source: Treść obu definicji.
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

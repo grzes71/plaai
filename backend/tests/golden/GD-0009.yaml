@@ -1,0 +1,14 @@
+id: GD-0009
+issue_type: BROKEN_REFERENCE
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/725
+provisions:
+- DU/1994/414:art-30:ust-2a:pkt-7
+target: DU/1994/414:art-29:ust-1:pkt-1a
+rationale: Odesłanie do art. 29 ust. 1 pkt 1a – cel istnieje.
+source: DU/2024/725
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

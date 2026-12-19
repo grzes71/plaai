@@ -12,7 +12,46 @@ thresholds:
   top10_confidence: 60
   review_priority: 70
 
-# Rubryki ocen dla Priority Scoring Agent są dodawane w zadaniu A-07.
+# Rubryki ocen dla Priority Scoring Agent (A-08, docs/SCORING.md "Rubryki ocen"). Punkty
+# zakotwiczenia 0, 5 i 10; oceny pośrednie są interpolacją. Rubryki są częścią promptu, więc
+# ich zmiana wymaga nowej wersji promptu priority_scoring.
+rubrics:
+  legal_impact:
+    name: "Skutki prawne i społeczne"
+    anchors:
+      0: "Brak praktycznych skutków, problem redakcyjny"
+      5: "Może prowadzić do rozbieżnych decyzji w części spraw"
+      10: "Może prowadzić do nieważnych decyzji, utraty praw lub odpowiedzialności karnej"
+  scope:
+    name: "Zasięg oddziaływania"
+    anchors:
+      0: "Pojedyncze, rzadkie przypadki"
+      5: "Określona grupa zawodowa lub rodzaj spraw"
+      10: "Większość obywateli lub przedsiębiorców albo powszechnie stosowana procedura"
+  rights:
+    name: "Ryzyko naruszenia praw obywatelskich"
+    anchors:
+      0: "Nie dotyczy praw i wolności"
+      5: "Dotyczy uprawnień proceduralnych"
+      10: "Dotyczy wolności osobistej, własności lub prawa do sądu"
+  ambiguity:
+    name: "Niepewność prawna"
+    anchors:
+      0: "Jedna rozsądna interpretacja"
+      5: "Dwie interpretacje, przeważa jedna"
+      10: "Interpretacje równorzędne i prowadzące do odmiennych rozstrzygnięć"
+  likelihood:
+    name: "Ryzyko praktycznego wystąpienia"
+    anchors:
+      0: "Sytuacja hipotetyczna"
+      5: "Sytuacja występuje okresowo"
+      10: "Sytuacja występuje codziennie w praktyce"
+  urgency:
+    name: "Pilność rozwiązania"
+    anchors:
+      0: "Brak terminu"
+      5: "Problem narasta z czasem"
+      10: "Skutki występują teraz lub w najbliższym terminie wejścia w życie"
 
 # Składniki Confidence Score (docs/SCORING.md, "Confidence Score"). Do kalibracji.
 confidence:
@@ -31,8 +70,8 @@ confidence:
   adj_parse_degraded: -15
   adj_partial: -15
 
-# Stałe oceny cząstkowe (0–10) dla problemów wykrytych regułami, zanim w M3 oceni je
-# Priority Scoring Agent (docs/IMPLEMENTATION_PLAN.md, D-08). Ocena ostrożna: odesłanie
+# Stałe oceny cząstkowe (0–10) dla problemów wykrytych regułami, gdy provider AI nie jest
+# skonfigurowany albo Priority Scoring Agent nie ocenił problemu (np. limit budżetu) (docs/IMPLEMENTATION_PLAN.md, D-08). Ocena ostrożna: odesłanie
 # do nieistniejącego lub uchylonego przepisu utrudnia stosowanie prawa, ale jego skutki
 # zależą od przepisu, czego reguła nie ocenia.
 rule_scores:
@@ -44,3 +83,11 @@ rule_scores:
     likelihood: 4
     urgency: 3
     rationale: "Ocena stała dla odesłań wykrytych regułą (bez oceny agenta)."
+  DEFINITION_INCONSISTENCY:
+    legal_impact: 4
+    scope: 4
+    rights: 3
+    ambiguity: 6
+    likelihood: 4
+    urgency: 2
+    rationale: "Ocena stała dla niespójności definicji bez oceny agenta."

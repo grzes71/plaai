@@ -612,7 +612,7 @@
           "analyses"
         ],
         "summary": "Create Analysis",
-        "description": "Queue an analysis. M2: BROKEN_REFERENCE by deterministic rules, no AI cost.",
+        "description": "Queue an analysis. 409 BUDGET_EXCEEDED when its estimate exceeds the budget left.",
         "operationId": "create_analysis_api_v1_analyses_post",
         "requestBody": {
           "required": true,
@@ -631,6 +631,55 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AnalysisAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analyses/estimate": {
+      "get": {
+        "tags": [
+          "analyses"
+        ],
+        "summary": "Estimate Analysis",
+        "description": "Estimated AI cost of an analysis before it starts (upper bound, no cache).",
+        "operationId": "estimate_analysis_api_v1_analyses_estimate_get",
+        "parameters": [
+          {
+            "name": "analysis_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "PHASE_A",
+                "BROKEN_REFERENCE",
+                "DEFINITION_INCONSISTENCY"
+              ],
+              "type": "string",
+              "default": "PHASE_A",
+              "title": "Analysis Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateOut"
                 }
               }
             }
@@ -1160,6 +1209,27 @@
         }
       }
     },
+    "/api/v1/budget": {
+      "get": {
+        "tags": [
+          "budget"
+        ],
+        "summary": "Get Budget",
+        "operationId": "get_budget_api_v1_budget_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -1517,9 +1587,13 @@
         "properties": {
           "analysis_type": {
             "type": "string",
-            "const": "BROKEN_REFERENCE",
+            "enum": [
+              "PHASE_A",
+              "BROKEN_REFERENCE",
+              "DEFINITION_INCONSISTENCY"
+            ],
             "title": "Analysis Type",
-            "default": "BROKEN_REFERENCE"
+            "default": "PHASE_A"
           },
           "legal_as_of": {
             "anyOf": [
@@ -1619,6 +1693,27 @@
             ],
             "title": "Model Name"
           },
+          "prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Version"
+          },
+          "parameters": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parameters"
+          },
+          "token_usage": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Token Usage"
+          },
           "estimated_cost": {
             "type": "number",
             "title": "Estimated Cost"
@@ -1680,6 +1775,9 @@
           "parser_version",
           "corpus_version",
           "model_name",
+          "prompt_version",
+          "parameters",
+          "token_usage",
           "estimated_cost",
           "stats",
           "error_message",
@@ -1700,6 +1798,96 @@
         ],
         "title": "AnalysisStatus"
       },
+      "BudgetOut": {
+        "properties": {
+          "month_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Month Start"
+          },
+          "monthly_limit_usd": {
+            "type": "number",
+            "title": "Monthly Limit Usd"
+          },
+          "per_run_limit_usd": {
+            "type": "number",
+            "title": "Per Run Limit Usd"
+          },
+          "spent_usd": {
+            "type": "number",
+            "title": "Spent Usd"
+          },
+          "remaining_usd": {
+            "type": "number",
+            "title": "Remaining Usd"
+          },
+          "used_ratio": {
+            "type": "number",
+            "title": "Used Ratio"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          },
+          "cached_calls": {
+            "type": "integer",
+            "title": "Cached Calls"
+          },
+          "by_model": {
+            "items": {
+              "$ref": "#/components/schemas/ModelSpend"
+            },
+            "type": "array",
+            "title": "By Model"
+          },
+          "recent_runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunCost"
+            },
+            "type": "array",
+            "title": "Recent Runs"
+          },
+          "ai_configured": {
+            "type": "boolean",
+            "title": "Ai Configured"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "chat_model": {
+            "type": "string",
+            "title": "Chat Model"
+          },
+          "reviewer_model": {
+            "type": "string",
+            "title": "Reviewer Model"
+          },
+          "embedding_model": {
+            "type": "string",
+            "title": "Embedding Model"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month_start",
+          "monthly_limit_usd",
+          "per_run_limit_usd",
+          "spent_usd",
+          "remaining_usd",
+          "used_ratio",
+          "calls",
+          "cached_calls",
+          "by_model",
+          "recent_runs",
+          "ai_configured",
+          "provider",
+          "chat_model",
+          "reviewer_model",
+          "embedding_model"
+        ],
+        "title": "BudgetOut"
+      },
       "ChangedBy": {
         "type": "string",
         "enum": [
@@ -1708,6 +1896,85 @@
           "SYSTEM"
         ],
         "title": "ChangedBy"
+      },
+      "EstimateOut": {
+        "properties": {
+          "analysis_type": {
+            "type": "string",
+            "title": "Analysis Type"
+          },
+          "ai_configured": {
+            "type": "boolean",
+            "title": "Ai Configured"
+          },
+          "estimated_cost_usd": {
+            "type": "number",
+            "title": "Estimated Cost Usd"
+          },
+          "month_spent_usd": {
+            "type": "number",
+            "title": "Month Spent Usd"
+          },
+          "month_remaining_usd": {
+            "type": "number",
+            "title": "Month Remaining Usd"
+          },
+          "per_run_limit_usd": {
+            "type": "number",
+            "title": "Per Run Limit Usd"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "reference_candidates": {
+            "type": "integer",
+            "title": "Reference Candidates"
+          },
+          "definition_pairs": {
+            "type": "integer",
+            "title": "Definition Pairs"
+          },
+          "breakdown": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Breakdown"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "analysis_type",
+          "ai_configured",
+          "estimated_cost_usd",
+          "month_spent_usd",
+          "month_remaining_usd",
+          "per_run_limit_usd",
+          "allowed",
+          "reference_candidates",
+          "definition_pairs",
+          "breakdown",
+          "error",
+          "note"
+        ],
+        "title": "EstimateOut"
       },
       "EvidenceOut": {
         "properties": {
@@ -2354,6 +2621,39 @@
         ],
         "title": "LoginRequest"
       },
+      "ModelSpend": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          },
+          "cached_calls": {
+            "type": "integer",
+            "title": "Cached Calls"
+          },
+          "cost_usd": {
+            "type": "number",
+            "title": "Cost Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "model",
+          "calls",
+          "cached_calls",
+          "cost_usd"
+        ],
+        "title": "ModelSpend"
+      },
       "Page_ActOut_": {
         "properties": {
           "items": {
@@ -2711,6 +3011,22 @@
             ],
             "title": "Model Name"
           },
+          "prompt_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Version"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Details"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2726,9 +3042,45 @@
           "supporting_arguments",
           "opposing_arguments",
           "model_name",
+          "prompt_version",
+          "details",
           "created_at"
         ],
         "title": "ReviewOut"
+      },
+      "RunCost": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "analysis_type": {
+            "type": "string",
+            "title": "Analysis Type"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "cost_usd": {
+            "type": "number",
+            "title": "Cost Usd"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "analysis_type",
+          "status",
+          "cost_usd",
+          "created_at"
+        ],
+        "title": "RunCost"
       },
       "StructureOut": {
         "properties": {

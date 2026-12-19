@@ -1,0 +1,15 @@
+id: GD-0006
+issue_type: BROKEN_REFERENCE
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/1130
+provisions:
+- DU/2003/717:art-38a:ust-6:pkt-3
+target: DU/2003/1568:art-6:ust-1:pkt-9
+rationale: Odesłanie „art. 6 ust. 1 pkt 1-9 ustawy … o ochronie przyrody” dotyczy ustawy o ochronie przyrody
+  (spoza korpusu); system błędnie powiązał je z ustawą o ochronie zabytków wymienioną dalej w zdaniu.
+source: Treść art. 38a ust. 6 pkt 3 (DU/2024/1130).
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

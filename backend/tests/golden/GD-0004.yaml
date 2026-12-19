@@ -1,0 +1,15 @@
+id: GD-0004
+issue_type: BROKEN_REFERENCE
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/1465
+provisions:
+- DU/1990/95:art-103
+target: DU/1990/95:art-5:ust-4
+rationale: 'Przepis o wejściu w życie ustawy z 1990 r. wskazuje art. 5 ust. 4, który od tego czasu uchylono.
+  Odesłanie opisuje zdarzenie historyczne, nie działa dziś normatywnie: to nie jest wada.'
+source: Charakter przepisu końcowego (art. 103 USG).
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

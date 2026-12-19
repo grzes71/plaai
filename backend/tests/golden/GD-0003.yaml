@@ -1,0 +1,16 @@
+id: GD-0003
+issue_type: BROKEN_REFERENCE
+expected: POSITIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/1130
+provisions:
+- DU/2003/717:art-67c:ust-5
+target: DU/2003/717:art-67a:ust-2
+rationale: Art. 67c ust. 5 odsyła do „art. 67a ust. 2 pkt 2 i 3”, a po nowelizacji z 2023 r. art. 67a
+  ust. 2 nie dzieli się na punkty („Zbiory obejmują dane przestrzenne tworzone dla aktów planowania przestrzennego.”).
+source: DU/2024/1130, art. 67a ust. 2 w brzmieniu ustalonym przez art. 1 pkt 62 lit. c ustawy zmieniającej.
+  Do sprawdzenia, czy art. 67c ust. 5 nie został zmieniony w nowszym tekście (PDF, ADR-0003).
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

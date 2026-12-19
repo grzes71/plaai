@@ -1,0 +1,15 @@
+id: GD-0010
+issue_type: BROKEN_REFERENCE
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/1130
+provisions:
+- DU/2003/717:art-13i:ust-3:pkt-10
+target: DU/2003/717:art-13i:ust-3:pkt-5:lit-b
+rationale: Odesłanie względne „pkt 4, pkt 5 lit. b i pkt 6 lit. b” w obrębie tego samego ustępu – cele
+  istnieją.
+source: DU/2024/1130
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null

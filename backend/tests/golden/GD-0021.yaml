@@ -1,0 +1,16 @@
+id: GD-0021
+issue_type: DEFINITION_INCONSISTENCY
+expected: NEGATIVE
+legal_as_of: '2024-12-31'
+text_basis:
+- DU/2024/1130
+- DU/2024/1145
+provisions:
+- DU/1997/741:art-4:pkt-5
+- DU/2003/717:art-2:pkt-12
+rationale: „Plan miejscowy” (UGN) i „działka budowlana” (planowanie) to różne terminy; para kontrolna
+  dla progu podobieństwa.
+source: Treść obu definicji.
+status: PROPOSED
+proposed_by: claude
+reviewed_by: null
