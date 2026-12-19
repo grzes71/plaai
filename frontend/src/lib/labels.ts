@@ -131,3 +131,30 @@ export const provisionTypeLabels: Record<string, string> = {
 export function label(dictionary: Record<string, string>, value: string): string {
   return dictionary[value] ?? value;
 }
+
+export const analysisTypeLabels: Record<string, string> = {
+  PHASE_A: "Pełna Faza A (odesłania i definicje)",
+  BROKEN_REFERENCE: "Odesłania",
+  DEFINITION_INCONSISTENCY: "Definicje",
+};
+
+export const reviewTypeLabels: Record<string, string> = {
+  RULE: "Reguła",
+  ASSESSMENT: "Ocena kandydata (model)",
+  LEGAL_REVIEW: "Legal Reviewer",
+};
+
+export const assessmentLabels: Record<string, string> = {
+  BROKEN: "Odesłanie błędne",
+  NOT_BROKEN: "Odesłanie poprawne",
+  UNCERTAIN: "Niepewne",
+  INCONSISTENT: "Definicje niespójne",
+  CONSISTENT: "Definicje spójne",
+};
+
+export const scopeOverlapLabels: Record<string, string> = {
+  OVERLAPPING: "Zakresy się pokrywają",
+  PARTIALLY_OVERLAPPING: "Zakresy częściowo się pokrywają",
+  SEPARATE: "Zakresy rozłączne",
+  UNCLEAR: "Nie da się ustalić",
+};

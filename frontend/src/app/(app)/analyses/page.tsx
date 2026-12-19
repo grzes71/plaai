@@ -2,15 +2,19 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { Badge, Card, ErrorText, Loading, formatDate, formatDateTime } from "@/components/ui";
-import { api, type AnalysisOut, type JobOut } from "@/lib/api";
-import { analysisStatusLabels, jobStatusLabels, label } from "@/lib/labels";
+import { Badge, Card, ErrorText, Loading, formatDate, formatDateTime, formatUsd } from "@/components/ui";
+import { api, type AnalysisOut, type AnalysisType, type EstimateOut, type JobOut } from "@/lib/api";
+import { analysisStatusLabels, analysisTypeLabels, jobStatusLabels, label } from "@/lib/labels";
+
+const TYPES: AnalysisType[] = ["PHASE_A", "BROKEN_REFERENCE", "DEFINITION_INCONSISTENCY"];
 
 export default function AnalysesPage() {
   const [runs, setRuns] = useState<AnalysisOut[] | null>(null);
   const [jobs, setJobs] = useState<JobOut[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [analysisType, setAnalysisType] = useState<AnalysisType>("PHASE_A");
+  const [estimate, setEstimate] = useState<EstimateOut | null>(null);
 
   const load = useCallback(
     () =>
@@ -29,6 +33,13 @@ export default function AnalysesPage() {
     return () => clearInterval(timer);
   }, [load]);
 
+  useEffect(() => {
+    api
+      .estimate(analysisType)
+      .then(setEstimate)
+      .catch((e) => setError(e instanceof Error ? e.message : String(e)));
+  }, [analysisType]);
+
   async function run(action: () => Promise<unknown>, done: string) {
     setError(null);
     try {
@@ -41,25 +52,55 @@ export default function AnalysesPage() {
   }
 
   if (!runs) return error ? <ErrorText error={error} /> : <Loading />;
+  const current = estimate?.analysis_type === analysisType ? estimate : null;
 
   return (
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">Analizy</h1>
-      <Card className="flex flex-wrap items-center gap-3 text-sm">
-        <button
-          className="rounded border border-slate-300 px-3 py-1.5"
-          onClick={() => run(api.syncActs, "Synchronizacja aktów dodana do kolejki.")}
-        >
-          Synchronizuj akty z API Sejmu
-        </button>
-        <button
-          className="rounded bg-slate-900 px-3 py-1.5 text-white"
-          onClick={() => run(api.startAnalysis, "Analiza dodana do kolejki.")}
-        >
-          Uruchom analizę odesłań
-        </button>
-        <span className="text-slate-500">Szacowany koszt AI: 0 USD (reguły, bez modelu językowego).</span>
-        {message && <span className="text-green-700">{message}</span>}
+      <Card className="space-y-3 text-sm">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            className="rounded border border-slate-300 px-3 py-1.5"
+            onClick={() => run(() => api.syncActs("enabled"), "Synchronizacja 6 aktów Fazy A dodana do kolejki.")}
+          >
+            Synchronizuj akty Fazy A z API Sejmu
+          </button>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2">
+            <span className="text-slate-500">Rodzaj analizy</span>
+            <select
+              className="rounded border border-slate-300 px-2 py-1"
+              value={analysisType}
+              onChange={(e) => setAnalysisType(e.target.value as AnalysisType)}
+            >
+              {TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {label(analysisTypeLabels, t)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            className="rounded bg-slate-900 px-3 py-1.5 text-white disabled:opacity-50"
+            disabled={current !== null && !current.allowed}
+            onClick={() => run(() => api.startAnalysis(analysisType), "Analiza dodana do kolejki.")}
+          >
+            Uruchom analizę
+          </button>
+          {message && <span className="text-green-700">{message}</span>}
+        </div>
+        {current && (
+          <p className={current.allowed ? "text-slate-500" : "text-red-700"} data-testid="estimate">
+            Szacowany koszt AI: {formatUsd(current.estimated_cost_usd)} (pozostało w miesiącu{" "}
+            {formatUsd(current.month_remaining_usd)}, limit na analizę {formatUsd(current.per_run_limit_usd)}).{" "}
+            {current.ai_configured &&
+              `Kandydaci: ${current.reference_candidates} odesłań, ${current.definition_pairs} par definicji. `}
+            {current.note}
+            {!current.allowed && " Analiza przekracza budżet i nie zostanie uruchomiona."}
+            {current.error && ` Błąd konfiguracji: ${current.error}`}
+          </p>
+        )}
       </Card>
       <ErrorText error={error} />
 
@@ -79,16 +120,17 @@ export default function AnalysesPage() {
                   <Badge tone={r.status === "SUCCEEDED" ? "green" : r.status === "FAILED" ? "red" : "amber"}>
                     {label(analysisStatusLabels, r.status)}
                   </Badge>
-                  <span className="font-medium">{r.analysis_type}</span>
+                  <span className="font-medium">{label(analysisTypeLabels, r.analysis_type)}</span>
                   <span className="text-slate-500">
-                    stan prawny {formatDate(r.legal_as_of)} · start {formatDateTime(r.started_at)} · czas {duration} · koszt{" "}
-                    {r.estimated_cost.toFixed(2)} USD · model: {r.model_name ?? "brak (reguły)"}
+                    stan prawny {formatDate(r.legal_as_of)} · start {formatDateTime(r.started_at)} · czas {duration} ·
+                    koszt {formatUsd(r.estimated_cost)} · model: {r.model_name ?? "brak (reguły)"}
                   </span>
                 </div>
                 {stats && Object.keys(stats).length > 0 && (
                   <p className="mt-1 text-xs text-slate-500">
-                    Odesłania: {JSON.stringify(stats.references)} · kandydaci: {String(stats.candidates)} · nowe problemy:{" "}
-                    {String(stats.issues_created)} · zaktualizowane: {String(stats.issues_updated)}
+                    Kandydaci: {String(stats.candidates ?? 0)} (odesłania: {String(stats.reference_candidates ?? 0)},
+                    pary definicji: {String(stats.definition_pairs ?? 0)}) · nowe problemy:{" "}
+                    {String(stats.issues_created ?? 0)} · zaktualizowane: {String(stats.issues_updated ?? 0)}
                   </p>
                 )}
                 {r.error_message && <p className="mt-1 text-xs text-red-700">{r.error_message}</p>}

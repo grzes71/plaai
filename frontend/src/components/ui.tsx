@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { IssueOut } from "@/lib/api";
+import type { BudgetOut, IssueOut } from "@/lib/api";
 import { issueStatusLabels, issueTypeLabels, label } from "@/lib/labels";
 
 export function Badge({
@@ -17,11 +17,7 @@ export function Badge({
     green: "bg-green-100 text-green-800",
     blue: "bg-blue-100 text-blue-800",
   };
-  return (
-    <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>
-      {children}
-    </span>
-  );
+  return <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
 }
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -84,5 +80,41 @@ export function IssueTable({ issues, numbered = false }: { issues: IssueOut[]; n
         ))}
       </tbody>
     </table>
+  );
+}
+
+export function formatUsd(value: number): string {
+  return value < 0.01 && value > 0 ? `${value.toFixed(4)} USD` : `${value.toFixed(2)} USD`;
+}
+
+export function BudgetWidget({ budget }: { budget: BudgetOut }) {
+  const percent = Math.round(budget.used_ratio * 100);
+  const tone = percent >= 90 ? "bg-red-600" : percent >= 70 ? "bg-amber-500" : "bg-green-600";
+  return (
+    <Card>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-semibold">Budżet AI w tym miesiącu</h2>
+        <span className="text-sm">
+          {formatUsd(budget.spent_usd)} z {formatUsd(budget.monthly_limit_usd)} ({percent}%)
+        </span>
+      </div>
+      <div
+        className="mt-2 h-2 w-full rounded bg-slate-200"
+        role="progressbar"
+        aria-label="Wykorzystanie budżetu AI"
+        aria-valuenow={percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div className={`h-2 rounded ${tone}`} style={{ width: `${Math.max(percent, 1)}%` }} />
+      </div>
+      <p className="mt-2 text-xs text-slate-500">
+        {budget.ai_configured
+          ? `Provider: ${budget.provider} · model: ${budget.chat_model} · Reviewer: ${budget.reviewer_model} · embeddingi: ${budget.embedding_model || "brak"}`
+          : "Provider AI nie jest skonfigurowany (.env): analizy działają tylko na regułach, bez kosztu."}
+        {" · "}wywołania: {budget.calls} (z cache: {budget.cached_calls}) · limit na analizę{" "}
+        {formatUsd(budget.per_run_limit_usd)}
+      </p>
+    </Card>
   );
 }

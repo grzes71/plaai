@@ -3,22 +3,24 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { Card, ErrorText, IssueTable, Loading, formatDateTime } from "@/components/ui";
-import { api, type IssueOut, type SummaryOut, type TopIssuesOut } from "@/lib/api";
+import { BudgetWidget, Card, ErrorText, IssueTable, Loading, formatDateTime } from "@/components/ui";
+import { api, type BudgetOut, type IssueOut, type SummaryOut, type TopIssuesOut } from "@/lib/api";
 import { analysisStatusLabels, issueStatusLabels, issueTypeLabels, label } from "@/lib/labels";
 
 export default function DashboardPage() {
   const [summary, setSummary] = useState<SummaryOut | null>(null);
   const [top, setTop] = useState<TopIssuesOut | null>(null);
   const [recent, setRecent] = useState<IssueOut[]>([]);
+  const [budget, setBudget] = useState<BudgetOut | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([api.summary(), api.topIssues(), api.issues({ status: "NEEDS_HUMAN_REVIEW" })])
-      .then(([s, t, r]) => {
+    Promise.all([api.summary(), api.topIssues(), api.issues({ status: "NEEDS_HUMAN_REVIEW" }), api.budget()])
+      .then(([s, t, r, b]) => {
         setSummary(s);
         setTop(t);
         setRecent(r.items);
+        setBudget(b);
       })
       .catch((e) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
@@ -51,9 +53,7 @@ export default function DashboardPage() {
           <p className="text-xs text-slate-500">{last ? formatDateTime(last.finished_at ?? last.created_at) : ""}</p>
         </Card>
       </div>
-      <p className="text-xs text-slate-500">
-        Budżet AI: analizy w M2 działają na regułach, bez modelu językowego (koszt 0 USD).
-      </p>
+      {budget && <BudgetWidget budget={budget} />}
 
       {!last ? (
         <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center">
@@ -73,9 +73,9 @@ export default function DashboardPage() {
               <IssueTable issues={top.top10} numbered />
             ) : (
               <p className="text-sm text-slate-500">
-                Brak problemów spełniających warunki TOP 10 (status potwierdzony lub prawdopodobny,
-                pewność co najmniej {top.top10_confidence_threshold}, pełny stan prawny). Problemy
-                wykryte regułami czekają na weryfikację.
+                Brak problemów spełniających warunki TOP 10 (status potwierdzony lub prawdopodobny, pewność co najmniej{" "}
+                {top.top10_confidence_threshold}, pełny stan prawny). Analiza tekstów jednolitych sprzed ostatnich
+                nowelizacji jest częściowa, więc jej wyniki trafiają do sekcji poniżej.
               </p>
             )}
           </Card>
@@ -83,8 +83,7 @@ export default function DashboardPage() {
           <Card>
             <h2 className="font-semibold">Wymaga weryfikacji</h2>
             <p className="mb-2 text-xs text-slate-500">
-              Problemy o priorytecie co najmniej {top.review_priority_threshold}, które nie spełniają
-              warunków TOP 10.
+              Problemy o priorytecie co najmniej {top.review_priority_threshold}, które nie spełniają warunków TOP 10.
             </p>
             {top.needs_review.length ? (
               <IssueTable issues={top.needs_review} />
@@ -96,8 +95,8 @@ export default function DashboardPage() {
           <Card>
             <h2 className="font-semibold">Wykryte, czekające na ocenę</h2>
             <p className="mb-2 text-xs text-slate-500">
-              Kandydaci z reguł bez weryfikacji Legal Reviewera (status „
-              {label(issueStatusLabels, "NEEDS_HUMAN_REVIEW")}”).
+              Problemy ze statusem „{label(issueStatusLabels, "NEEDS_HUMAN_REVIEW")}”: bez rozstrzygnięcia Legal
+              Reviewera albo z wynikiem wymagającym oceny człowieka.
             </p>
             {recent.length ? (
               <IssueTable issues={recent.slice(0, 10)} />
