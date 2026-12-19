@@ -1,0 +1,84 @@
+# Lint, types and tests on every pull request (docs/IMPLEMENTATION_PLAN.md, F-07).
+# No calls to the AI provider or the ELI API: no secrets are used here.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: plaai
+          POSTGRES_PASSWORD: plaai
+          POSTGRES_DB: plaai_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U plaai -d plaai_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.11.32" # same as backend/Dockerfile
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy app
+      - run: uv run pytest
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://plaai:plaai@localhost:5433/plaai_test
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "22" # same as frontend/Dockerfile
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  deployment-files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: shellcheck scripts/*.sh
+      - name: Validate the production Compose configuration
+        run: |
+          cp .env.example .env
+          POSTGRES_PASSWORD=ci docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
