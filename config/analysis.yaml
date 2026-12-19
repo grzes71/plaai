@@ -1,0 +1,29 @@
+# PLAAI – konfiguracja analiz (docs/AGENT_DESIGN.md)
+
+# Typy problemów (docs/AGENT_DESIGN.md, "Klasyfikacja problemów legislacyjnych").
+issue_types:
+  - BROKEN_REFERENCE
+  - DEFINITION_INCONSISTENCY
+  - NORMATIVE_CONFLICT
+  - LEGAL_GAP
+  - INCOMPLETE_PROCEDURE
+  - SANCTION_INCONSISTENCY
+  - TEMPORAL_INCONSISTENCY
+  - SCOPE_INCONSISTENCY
+  - AMBIGUITY
+  - LEGISLATIVE_TECHNIQUE
+
+# Analizy włączane kolejno w zadaniach D-07 i A-06.
+enabled_analyses: []
+
+# Budżet kosztów AI (docs/AGENT_DESIGN.md, "Budżet LLM").
+budget:
+  monthly_usd: 10.0
+  per_run_usd: 2.0
+
+# Cennik modeli w USD za 1 mln tokenów, klucz "<AI_PROVIDER>/<model>" (zob. .env).
+# Model bez ceny nie może zostać użyty. Ceny uzupełnia się z cennika providera (zadanie A-02).
+pricing: {}
+#  deepseek/deepseek-flash:
+#    input_per_1m_usd: 0.0
+#    output_per_1m_usd: 0.0

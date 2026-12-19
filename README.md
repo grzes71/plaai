@@ -194,7 +194,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Database | PostgreSQL with pgvector |
 | Background jobs | PostgreSQL job queue + `worker` container |
 | AI orchestration | LangGraph |
-| AI models | OpenAI API (Python SDK) |
+| AI models | Any OpenAI-compatible API (OpenAI, DeepSeek, Gemini, …), selected in `.env` |
 | Frontend | Next.js, TypeScript, Tailwind CSS |
 | Tests | pytest, Vitest, Playwright |
 | Deployment | Docker Compose, Caddy (TLS) on a private VPS |
@@ -216,7 +216,7 @@ Before running PLAAI, make sure the following tools are installed:
 - Docker Engine or Docker Desktop.
 - Docker Compose v2.
 - Git.
-- An OpenAI API key.
+- An API key for an OpenAI-compatible AI provider (needed from milestone M3).
 
 For local development outside containers:
 
@@ -237,10 +237,11 @@ cd plaai
 
 ### 2. Configure environment variables
 
-Create your local environment file:
+Create your local environment file and generate a session secret:
 
 ```bash
 cp .env.example .env
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"   # paste as SESSION_SECRET
 ```
 
 Configure the required values:
@@ -251,12 +252,15 @@ LOG_LEVEL=INFO
 
 DATABASE_URL=postgresql+psycopg://plaai:plaai_dev@postgres:5432/plaai
 
-OPENAI_API_KEY=your-api-key
+AI_PROVIDER=deepseek
+AI_API_KEY=your-api-key
+AI_BASE_URL=https://api.deepseek.com
+AI_MODEL=deepseek-flash
 SESSION_SECRET=long-random-string
 PUBLIC_HOSTNAME=localhost
 ```
 
-Never commit `.env` or API credentials to Git. OpenAI model names and the cost budget are set in `config/analysis.yaml`.
+Never commit `.env` or API credentials to Git. The AI provider, endpoint and model are set in `.env` (see `.env.example` and [ADR-0006](docs/ADR/0006-ai-provider-configuration.md)); the cost budget and model prices are in `config/analysis.yaml`.
 
 ### 3. Start the environment
 
@@ -287,7 +291,7 @@ http://localhost:8000/docs
 ### 7. Create the user account
 
 ```bash
-docker compose exec backend python scripts/create_user.py
+make user   # docker compose exec backend python scripts/create_user.py
 ```
 
 ### 8. Open the frontend
@@ -296,7 +300,7 @@ docker compose exec backend python scripts/create_user.py
 http://localhost:3000
 ```
 
-**Note:** These commands describe the intended development workflow. They should be considered operational only after the corresponding services and endpoints have been implemented.
+As of milestone M1 the stack runs end to end: login, an empty dashboard, the health check and the background job queue. Legal data and analyses arrive in milestones M2 and M3 ([docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)).
 
 ---
 
@@ -327,7 +331,7 @@ config/analysis.yaml
 This includes:
 
 - Enabled analysis types.
-- OpenAI model selection (chat and embeddings).
+- Model prices per `<AI_PROVIDER>/<model>` (used by the budget guard).
 - Cost budget (default: 10 USD per month, plus a per-run limit).
 - Batch sizes.
 - Retry policies.
@@ -378,22 +382,14 @@ Avoid implementing analysis agents before the legal data ingestion and parsing p
 
 ## Testing
 
-Run backend tests:
+Backend tests need a PostgreSQL database with pgvector; `make test-backend` starts a throwaway one in Docker on port 5433. Requires [uv](https://docs.astral.sh/uv/) and Node.js.
 
 ```bash
-docker compose exec backend pytest
-```
-
-Run frontend tests:
-
-```bash
-docker compose exec frontend npm test
-```
-
-Run the complete test suite:
-
-```bash
-make test
+make test           # backend (pytest) and frontend (Vitest) unit and integration tests
+make lint           # ruff, eslint, tsc
+make test-e2e       # Playwright against a running stack (make up, make user first);
+                    # set PLAAI_E2E_PASSWORD to the user's password
+make api-types      # regenerate backend/openapi.json and frontend API types after API changes
 ```
 
 The project must include:
@@ -407,7 +403,7 @@ The project must include:
 - Regression tests.
 - Frontend E2E tests.
 
-LLM and legal-source calls are replaced with recorded fixtures in automated tests. Golden Dataset regression runs use the real OpenAI API, count against the budget and are started manually.
+LLM and legal-source calls are replaced with recorded fixtures in automated tests. Golden Dataset regression runs use the real AI provider API, count against the budget and are started manually.
 
 ### Golden Dataset
 

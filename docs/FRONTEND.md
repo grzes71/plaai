@@ -8,7 +8,7 @@ Strona główna musi prezentować:
 
 - TOP 10 problemów;
 - sekcję „Wymaga weryfikacji” (zob. [SCORING.md](SCORING.md#reguły-rankingu));
-- wykorzystanie budżetu OpenAI w bieżącym miesiącu;
+- wykorzystanie budżetu AI w bieżącym miesiącu;
 - liczbę wykrytych problemów;
 - liczbę problemów potwierdzonych;
 - liczbę problemów wymagających weryfikacji;
@@ -71,7 +71,7 @@ Strona logowania jest jedyną stroną dostępną bez sesji. Po wygaśnięciu ses
 
 ## Budżet
 
-Dashboard pokazuje wykorzystanie miesięcznego budżetu OpenAI. Formularz uruchomienia analizy pokazuje szacowany koszt przed startem.
+Dashboard pokazuje wykorzystanie miesięcznego budżetu AI oraz aktualnego providera i model. Formularz uruchomienia analizy pokazuje szacowany koszt przed startem.
 
 ## Zasady UI
 
